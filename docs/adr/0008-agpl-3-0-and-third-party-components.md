@@ -2,7 +2,7 @@
 
 Status: accepted
 Date: 2026-12-24
-Revised: 2026-12-24. Corrected the context: the image is built locally and not distributed
+Revised: 2026-12-24. The image is built locally and not distributed. The Tcl files come from the VMD Dowser plugin, not from the Dowser program
 
 ## Context
 
@@ -21,17 +21,15 @@ matters is whether a modified MHCBI is offered to others as a service.
 
 The repository also carries material that is not the work of this project.
 
-**Dowser.** `source/dowser.tcl` and `source/dowser_beta.tcl` carry no copyright statement
-and no licence text. They originate from the Dowser program developed in the Hermans
-laboratory at the University of North Carolina, described in:
+**VMD Dowser plugin.** `source/dowser.tcl` and `source/dowser_beta.tcl` come from the Dowser plugin for VMD, version 1.1, by Leonardo Trabuco and Emma Falck of the University of Illinois. Comparison with the plugin source shows that `dowser.tcl` differs in one line from the file shipped with VMD 1.9.3, and that `dowser_beta.tcl` is `dowser_gui.tcl` with the graphical interface disabled. The VMD plugins are released under the University of Illinois Open Source License. That licence permits modification and redistribution, provided that the copyright notice, the conditions and the disclaimer are kept.
+
+**Dowser program.** The plugin starts Dowser, a separate program developed in the Hermans laboratory at the University of North Carolina, described in:
 
     Zhang, L. and Hermans, J. "Hydrophilicity of cavities in proteins."
     Proteins, 1996, 24(4), 433. PMID 9162944.
     DOI 10.1002/(SICI)1097-0134(199604)24:4<433::AID-PROT3>3.0.CO;2-F
 
-The original distribution point, `https://danger.med.unc.edu/hermans/dowser/dowser.htm`,
-has been unreachable for more than seven years, and the software has been unmaintained for
-at least as long.
+The program is not part of this repository. It is installed separately. Its original distribution point, `https://danger.med.unc.edu/hermans/dowser/dowser.htm`, has been unreachable for more than seven years, and the software has been unmaintained for at least as long.
 
 **DFTB3 parameters.** `misc/param_DFTB3/3ob-3-1/` holds the 3OB third-order parameter set
 obtained from dftb.org. It is included so that the published calculations can be
@@ -43,13 +41,12 @@ The licence becomes **AGPL-3.0**, replacing GPL-3.0. The change applies to the c
 project and to nothing else.
 
 A `THIRD-PARTY` file records every component that is not the work of this project, its
-origin, its citation and its licence status. Dowser and the 3OB parameters are listed
+origin, its citation and its licence status. The VMD Dowser plugin files and the 3OB parameters are listed
 there, and the repository licence does not extend to them.
 
-Dowser is used and cited. Its licence status is recorded as *no licence statement found*,
-which differs from public domain: material published without a licence remains reserved to
-its authors by default. The practical risk is minimal for abandoned academic software whose
-distribution point has been dead for years.
+The VMD Dowser plugin files stay in the repository under their own licence, whose full text is reproduced in `THIRD-PARTY`. `dowser_beta.tcl` is marked there as modified.
+
+The Dowser program is used and cited. Its licence status is recorded as *no licence statement found*, which differs from public domain: material published without a licence remains reserved to its authors by default. The practical risk is minimal for abandoned academic software whose distribution point has been dead for years.
 
 Replacing Dowser is a goal of a later phase, not of 2.1.0. Its being unmaintained is a
 technical liability independent of the licensing question.
@@ -71,10 +68,7 @@ distributed.
 pipeline and offers it as a network service without distributing it, which is the case the
 move to containers makes plausible.
 
-**Remove the Dowser files and obtain them at build time.** Not chosen for 2.1.0, because it
-depends on establishing whether the files are the plugin shipped with VMD or a local
-variant, which `dowser_beta.tcl` suggests. Recorded as a Future item; it would remove the
-redistribution question entirely.
+**Remove the VMD Dowser plugin files and obtain them from the VMD installation.** Not chosen for now: the licence permits keeping them, and `dowser_beta.tcl` is a modified version that the pipeline needs. `dowser.tcl` is provided by VMD and may be removed later.
 
 **Remove the DFTB3 parameters and require users to download them.** Rejected: they are
 included for reproducibility of published work, and dftb.org already distributes them

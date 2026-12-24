@@ -104,7 +104,7 @@ Audited at every checkpoint.
 | D24 | Facio is an engineering tool, not part of the science. It is replaceable and places no constraint on the design | - |
 | D25 | The VMD version used in 2020 is unreachable. The project proceeds with a current version and treats any difference as upgrade work | - |
 | D26 | The licence becomes AGPL-3.0. Third-party components are recorded in `THIRD-PARTY` and are not covered by it | 0008 |
-| D27 | Dowser is cited. No licence statement accompanies it and its distribution point is dead. Replacing it is a later goal | 0008 |
+| D27 | The Tcl files `dowser.tcl` and `dowser_beta.tcl` come from the VMD Dowser plugin, under the University of Illinois Open Source License. The Dowser program is separate and is cited; no licence statement accompanies it. Replacing it is a later goal | 0008 |
 | D28 | Programming is delegated. Architecture, decisions and scientific judgement are not | - |
 | D29 | Get "from A to B" style first. The legacy scripts run unchanged in the container before anything is rewritten | - |
 

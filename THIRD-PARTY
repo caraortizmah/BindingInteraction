@@ -8,29 +8,59 @@ The MHCBI pipeline additionally drives several external programs that it does no
 distribute. Those are listed at the end for completeness.
 
 
-1. Dowser
----------
+1. VMD Dowser plugin
+--------------------
 
 Files:    source/dowser.tcl
+              The plugin file dowser.tcl. It differs in one line from the file
+              shipped with VMD 1.9.3.
           source/dowser_beta.tcl
+              The plugin file dowser_gui.tcl, MODIFIED by this project: the
+              graphical interface is disabled, so that it runs in text mode.
 
-Origin:   Dowser, developed in the Hermans laboratory, University of North Carolina.
+Origin:   Dowser plugin, version 1.1, for VMD. Written by Leonardo Trabuco and
+          Emma Falck, Theoretical and Computational Biophysics Group,
+          University of Illinois at Urbana-Champaign.
+          https://www.ks.uiuc.edu/Research/vmd/plugins/dowser/
 
-Citation: Zhang, L. and Hermans, J. "Hydrophilicity of cavities in proteins."
-          Proteins, 1996, 24(4), 433. PMID 9162944.
-          DOI 10.1002/(SICI)1097-0134(199604)24:4<433::AID-PROT3>3.0.CO;2-F
+Licence:  University of Illinois Open Source License. VMD itself has a different,
+          more restrictive licence; its plugins do not. The full text follows, as
+          the licence requires.
 
-Original distribution point:
-          https://danger.med.unc.edu/hermans/dowser/dowser.htm
-          Unreachable since at least 2018.
+    University of Illinois Open Source License
+    Copyright 2006 Theoretical and Computational Biophysics Group,
+    All rights reserved.
 
-Licence:  No licence statement accompanies these files, and none was found at the
-          original distribution point. The software has been unmaintained for more
-          than seven years.
+    Developed by:           Theoretical and Computational Biophysics Group
+                            University of Illinois at Urbana-Champaign
+                            http://www.ks.uiuc.edu/
 
-          MHCBI does not claim ownership or authorship of Dowser. It is used and
-          cited. Material published without a licence statement remains reserved to
-          its authors by default.
+    Permission is hereby granted, free of charge, to any person obtaining a copy of
+    this software and associated documentation files (the Software), to deal with
+    the Software without restriction, including without limitation the rights to
+    use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+    of the Software, and to permit persons to whom the Software is furnished to
+    do so, subject to the following conditions:
+
+    Redistributions of source code must retain the above copyright notice,
+    this list of conditions and the following disclaimers.
+
+    Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimers in the documentation
+    and/or other materials provided with the distribution.
+
+    Neither the names of Theoretical and Computational Biophysics Group,
+    University of Illinois at Urbana-Champaign, nor the names of its contributors
+    may be used to endorse or promote products derived from this Software without
+    specific prior written permission.
+
+    THE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE CONTRIBUTORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+    OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+    ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+    OTHER DEALINGS WITH THE SOFTWARE.
 
 
 2. DFTB3 3OB parameter set
@@ -99,6 +129,19 @@ locally and used locally.
     Obtain from:  https://www.cgl.ucsf.edu/chimera/
     Citation required by the licence (clause 5), in the form given in Chimera's own
     documentation.
+
+  Dowser
+    Role:         places water molecules in protein cavities; started by the VMD
+                  Dowser plugin
+    Origin:       developed in the Hermans laboratory, University of North Carolina
+    Licence:      no licence statement was found. Material published without a
+                  licence statement remains reserved to its authors by default.
+    Obtain from:  https://github.com/caraortizmah/dowser (unofficial copy). The
+                  original distribution point has been unreachable since at least
+                  2018: https://danger.med.unc.edu/hermans/dowser/dowser.htm
+    Citation:     Zhang, L. and Hermans, J. "Hydrophilicity of cavities in
+                  proteins." Proteins, 1996, 24(4), 433. PMID 9162944.
+                  DOI 10.1002/(SICI)1097-0134(199604)24:4<433::AID-PROT3>3.0.CO;2-F
 
   PROPKA
     Role:         protonation state prediction
