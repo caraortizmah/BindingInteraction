@@ -31,8 +31,9 @@ The split between host and container:
 **On the host, and nothing more:** Docker Engine, `git`, and disk space.
 
 **Obtained by hand before building**, because they need registration and a Dockerfile
-cannot fetch them: the VMD tarball, and the Chimera installer. These are placed beside the
-Dockerfile and copied into the image.
+cannot fetch them: the VMD tarball, and the Chimera installer. These are kept in a
+directory outside the repository, so that they cannot be committed by accident, and are
+supplied to the build from there.
 
 **Inside the container:** everything the pipeline invokes, plus its build dependencies.
 Two are easy to miss and fail confusingly:
@@ -79,3 +80,14 @@ does not cover VMD, Dowser or Chimera.
   it.
 - The container is not on the critical path. If it proves troublesome, native installation
   still works and the phase still finishes.
+- **Two of the licences forbid distributing the image, and this is a requirement rather
+  than a preference.** The VMD licence permits providing the software only to parties
+  registered with the University of Illinois (clause 4). The UCSF Chimera licence
+  prohibits distributing or transferring the software, or any improvement to it, to third
+  parties without prior written permission (clause 2), and requires that a request for a
+  copy be refused and the requester referred to the UCSF page (clause 3). The image is
+  therefore never pushed to a registry, shared with a colleague, or placed on shared
+  infrastructure where other users could run it.
+- The Dockerfile's design already satisfies the Chimera referral requirement, because it
+  instructs the user to obtain Chimera themselves rather than fetching it. The Dockerfile
+  states this in a comment so the reason is not lost.
