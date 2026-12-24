@@ -16,7 +16,7 @@ Two files that are not scripts at all: `listm.log` and `dftb_input.info`.
 
 The `dftb_infomaker.sh` script generates the `dftb_input.info` file for each running process. The `dftb_input.info` file in the source is a template about the specific information that will be in every GAMESS input file for FMO/DFTB3 calculations.
 
-The `dowser.tcl` code file was taken from the original Dowser source code and `dowser_beta.tcl` source code is a modification originally coming from `dowser.tcl`.
+The files `dowser.tcl` and `dowser_beta.tcl` come from the [VMD Dowser plugin](https://www.ks.uiuc.edu/Research/vmd/plugins/dowser/), version 1.1. `dowser_beta.tcl` is a modified version of the plugin file `dowser_gui.tcl`: the graphical interface is disabled, so that it runs in text mode. Their licence is in the `THIRD-PARTY` file. The Dowser program itself is separate and is not part of this repository.
 
 ## Advanced users
 
