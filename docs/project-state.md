@@ -6,8 +6,8 @@ yet.
 
 ## How to resume
 
-Read this file, then `.notes/restart.md`, then `.notes/plan.md`.
-A new conversation starts with: "Read `.notes/restart.md` and follow it."
+Read `docs/archive/project-state-2.0.0.md` first, then this file, then the decision records
+in `docs/adr/`. The plan and the open questions are below.
 
 ## Where we are
 
@@ -103,51 +103,61 @@ Audited at every checkpoint.
 | D23 | The plan is split into Part I, work needing no external software, and Part II, work needing the chemistry programs in Docker | - |
 | D24 | Facio is an engineering tool, not part of the science. It is replaceable and places no constraint on the design | - |
 | D25 | The VMD version used in 2020 is unreachable. The project proceeds with a current version and treats any difference as upgrade work | - |
+| D26 | The licence becomes AGPL-3.0. Third-party components are recorded in `THIRD-PARTY` and are not covered by it | 0008 |
+| D27 | Dowser is cited. No licence statement accompanies it and its distribution point is dead. Replacing it is a later goal | 0008 |
+| D28 | Programming is delegated. Architecture, decisions and scientific judgement are not | - |
+| D29 | Get "from A to B" style first. The legacy scripts run unchanged in the container before anything is rewritten | - |
 
 ## Plan
 
-Split in two parts (D23). Part I needs no chemistry software. Part II needs the programs in
-Docker and gates everything numerical.
+Phase A comes first: install the programs and run the legacy pipeline unchanged, so that
+what seven years broke is known before anything is rewritten (D29). Part I is the
+structural work that follows.
 
-### Part I - no external software required
+### Phase A - make it run, changing nothing
 
-- [x] 0. Documentation skeleton: project state, ADRs, CHANGELOG, private notes, the 2.0.0
-      findings report, and the frozen archive evidence in `test/mopac2016/`
-- [ ] 1. `mhcbi` installer in Python 3: does not modify the clone, repeatable, writes the
-      existing `paths.out` and `pro_paths.out` unchanged
-- [ ] 2. `mhcbi check`: reports each of the five required programs as found or missing, with
-      version. Remove the nine broken and unreachable files per ADR 0006
-- [ ] 3. Offline tests on the 24 text-only scripts: heavy atoms and residues conserved,
-      complex = receptor + ligand, column formats, and the three file formats in
-      `test/mopac2016/`
-- [ ] 4. `structure.py` plus one converted script. **Implemented directly, not by the assistant.**
-      It must handle the 9, 12 and 13 field forms, the `PROT` segment identifier (D22) and
-      preserve partial charges (D21)
-- [ ] 5. Quoting and `set -u` across the remaining Bash; validation lives in Python
-- [ ] 6. Packaging minimum: `pyproject.toml`, one version number, unreachable Python removed
+The legacy scripts are the only thing proven to have worked. Running them unchanged in a
+2026 container attributes every failure to the environment rather than to a change made
+here, and produces the list of what seven years broke (D29).
 
-### Part II - requires the chemistry software
-
-- [ ] 7. Dockerfile with the five required programs: MOPAC (open source), Open Babel 3,
+- [ ] A1. Dockerfile with the five required programs: MOPAC (open source), Open Babel 3,
       VMD with Dowser, Chimera, PROPKA. GAMESS excluded (D19)
-- [ ] 8. First end-to-end run of the short test. Compare structurally against
-      `test/si_short`. Expect the same PROPKA warnings as the 2020 run, not a clean run
-- [ ] 9. Run `test/mopac2016/1BX2_P11_2A.mop` under the open-source MOPAC and compare
-      against the archived `.arc`. **Decide the tolerance from the measured difference.**
-      This closes open question 22 and revises ADR 0001
-- [ ] 10. Verify the Open Babel 3 branch of `script_dow_to_mopac.sh` and
-      `dowser_loops_script.sh`, which has never run in a successful pipeline
-- [ ] 11. Reconcile the scripts with actual practice: BFGS for hydrogen optimisation,
-      `1SCF` for partial optimisations (D17)
-- [ ] 12. Checkpoint: focus audit, documentation, project state. Release 2.1.0
+- [ ] A2. Run the legacy short test unchanged inside the container. Record every failure.
+      The repository is **copied** into the image rather than mounted, because `init.sh`
+      modifies the clone
+- [ ] A3. Fix only what the environment broke. Update the decisions and documents from what
+      A2 revealed, before any structural work begins
 
-Order matters inside each part. Tests before the quoting sweep, because 358 unquoted
-expansions cannot be changed safely without something that proves the output is unchanged.
-The tolerance before any claim of validation.
+### Part I - structural work, no external software required
+
+- [ ] 1. `mhcbi` installer in Python 3: does not modify the clone, repeatable, writes the
+      existing `paths.out` and `pro_paths.out` unchanged. The test working directory moves
+      outside the clone, to the configured work path
+- [ ] 2. `mhcbi check`: reports each of the five required programs as found or missing, with
+      version
+- [ ] 3. Offline tests on the text-only scripts: heavy atoms and residues conserved,
+      complex = receptor + ligand, file formats
+- [ ] 4. `structure.py` plus one converted script. Must handle the 9, 12 and 13 field forms,
+      the `PROT` segment identifier (D22) and preserve partial charges (D21)
+- [ ] 5. Quoting and `set -u` across the remaining Bash; validation lives in Python
+- [ ] 6. Licence change to AGPL-3.0, `THIRD-PARTY`, and the packaging minimum:
+      `pyproject.toml`, one version number
+- [ ] 7. Reconcile the scripts with actual practice: BFGS for hydrogen optimisation, `1SCF`
+      for partial optimisations (D17)
+- [ ] 8. Measure the tolerance: run `test/mopac2016/1BX2_P11_2A.mop` under the open-source
+      MOPAC and compare against the archived `.arc`. Revises ADR 0001
+- [ ] 9. Delete the broken and unreachable files, now that the pipeline has been proven to
+      run without them (ADR 0006). Separate commit
+- [ ] 9a. Checkpoint: focus audit, documentation, project state. Release 2.1.0
+
+Order matters. Phase A before everything, so that failures are attributable. Tests before
+the quoting sweep, because 358 unquoted expansions cannot be changed safely without
+something that proves the output is unchanged. The tolerance before any claim of
+validation.
 
 ## Open questions
 
-See `.notes/questions.md`. Open:
+The numbers are stable identifiers. Open:
 
 1. **22.** The tolerance for numerical comparison against the archived MOPAC2016 results.
    Needs a running open-source MOPAC. Blocks any claim of validation. Step 9.
