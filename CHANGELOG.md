@@ -1,0 +1,47 @@
+# Changelog
+
+All notable changes to the MHCBI pipeline are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html),
+with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
+
+## [Unreleased]
+
+### Added
+
+- `docs/project-state.md`, recording where the project stands, the decisions in force and
+  the plan, so that the repository alone is enough to resume work
+- Architecture decision records in `docs/adr/`, numbered 0001 to 0007
+- `docs/archive/project-state-2.0.0.md`, a findings report recording what 2.0.0 was: the
+  environment that last worked, program versions, file formats as actually used, the
+  reference calculation and its numbers, and measurements of the code
+- `test/mopac2016/`, frozen archive evidence from the last MOPAC2016 runs of April 2020:
+  the input, the archive output and the MOPAC-written PDB, with a README recording their
+  provenance and the reference heat of formation. Nothing in that folder is run or
+  regenerated
+
+### Changed
+
+- ADR 0001 revised: the MOPAC2016 licence lapsed around 2021-04-29, so the project moves to
+  the open-source MOPAC and the archived outputs become the numerical reference
+- ADR 0004 revised: the field-counting risk was overstated. Measurement shows comfortable
+  headroom, and the item moves to the Future list
+- ADR 0006 revised: eight scripts previously called unreachable are maintainer tools, kept
+
+## [2.0.0] - 2026-12-24
+
+The state of the pipeline as described in the README before the 2026 upgrade, tagged
+`v2.0.0` so that later work can be compared against it. No code was changed to produce this
+tag; it records a state that already existed.
+
+Applications of this pipeline are published in:
+
+- Ortiz-Mahecha, C.A., Bohorquez, H.J., Agudelo, W.A., Patarroyo, M.A., Patarroyo, M.E. and
+  Suarez, C.F. "Assessing peptide binding to MHC II: An accurate semi-empirical quantum
+  mechanics-based proposal." Journal of Chemical Information and Modeling, 2019, 59(12),
+  5148-5160. DOI: 10.1021/acs.jcim.9b00672
+- Ortiz-Mahecha, C.A., Agudelo, W.A., Patarroyo, M.A., Patarroyo, M.E. and Suarez, C.F.
+  "MHCBI: a pipeline for calculating peptide-MHC binding energy using semi-empirical
+  quantum mechanical methods with explicit/implicit solvent models." Briefings in
+  Bioinformatics, 2021, 1-8. DOI: 10.1093/bib/bbab171
