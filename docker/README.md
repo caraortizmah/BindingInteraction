@@ -64,6 +64,39 @@ The option `--build-context` gives the build read access to the directory with t
 
 VMD may print `rlwrap: Command not found.` This is harmless.
 
+## Testing the installations
+
+A short test that every program does real work, on the short test structure. It takes a few moments. Run it from the root of the repository. The repository is mounted read-only, so the test cannot change it:
+
+    docker run --rm -v "$PWD":/repo:ro mhcbi:dev bash -c '
+      mkdir /tmp/t && cd /tmp/t
+      cp /repo/source/dowser_beta.tcl /repo/source/prepare_st2.tcl .
+      cp /repo/test/1bx2shortened.pdb molecule.pdb
+      echo "--- VMD and Dowser"
+      vmd -dispdev text -e prepare_st2.tcl < /dev/null 2>&1 | grep -E "MESSAGE|find program"
+      echo "--- Chimera"
+      printf "from chimera import runCommand as rc\nrc(\"open molecule.pdb\")\nrc(\"swapaa ala #0:7.P\")\nrc(\"write format pdb 0 out.pdb\")\n" > t.py
+      /opt/chimera/bin/chimera --nogui --script t.py > chimera.log 2>&1
+      grep " P   7" out.pdb | head -2
+      echo "--- MOPAC"
+      printf "PM7 1SCF\nwater\n\nO 0 1 0 1 0 1\nH 0.96 1 0 1 0 1\nH -0.24 1 0.93 1 0 1\n" > w.mop
+      /opt/mopac/bin/mopac w.mop > mopac.log 2>&1
+      grep "HEAT OF" w.out
+      echo "--- PROPKA"
+      propka3 molecule.pdb > propka.log 2>&1
+      ls molecule.pka'
+
+Expected result:
+
+| Program | Output |
+| --- | --- |
+| VMD and Dowser | Three lines `MESSAGE: Dowser did not place any additional water molecules.` This structure has no room for water, so zero is correct |
+| Chimera | Two atoms of residue `ALA P   7`. The original residue is `GLU` |
+| MOPAC | A heat of formation of about -57.78 kcal/mol, for one water molecule |
+| PROPKA | The file `molecule.pka` |
+
+This test shows that the installations work. It does not validate the results of the pipeline.
+
 ## Paths of the programs inside the image
 
 These are the paths the pipeline asks for:
@@ -114,16 +147,67 @@ Proceed as follows:
 
 ## Running
 
-    docker run -it --rm \
+An **image** is the installed system, made once by `docker build`. A **container** is a working session started from it. Closing or removing a container does not affect the image.
+
+The image holds the external programs, not the pipeline scripts.
+
+Create the work directory first. If it does not exist, Docker creates it owned by root:
+
+    mkdir -p ~/mhcbi-work
+
+### Open a new container
+
+    docker run -it --name mhcbi \
       --user $(id -u):$(id -g) \
+      -e HOME=$HOME/mhcbi-work \
       -v $HOME/mhcbi-work:$HOME/mhcbi-work \
       -w $HOME/mhcbi-work \
       mhcbi:dev bash
 
-`--user` keeps files written to the host owned by you rather than by root. Create
-`~/mhcbi-work` first; otherwise Docker creates it owned by root. The work directory is mounted at the same absolute path inside and outside the container, because `paths.out` stores absolute paths.
+| Part | Meaning |
+| --- | --- |
+| `docker run` | Create a new container and start it |
+| `-it` | Give an interactive terminal |
+| `--name mhcbi` | Name the container, so that it can be opened again |
+| `--user $(id -u):$(id -g)` | Work as the current user. Files written to the host belong to that user, not to root |
+| `-e HOME=...` | Give the programs a home directory they can write to |
+| `-v HOST:CONTAINER` | Make a host directory visible inside the container. Nothing else of the host is visible |
+| `-w ...` | Start in that directory |
+| `mhcbi:dev` | The image to use |
+| `bash` | The program to start: a terminal |
+
+The work directory has the same absolute path inside and outside the container, because `paths.out` stores absolute paths. The prompt may show `I have no name!`. This is harmless: the user number has no name inside the container.
+
+**Keep results in the work directory.** Files there are on the host and remain. Files written anywhere else exist only inside the container and are lost when it is removed.
+
+### Close, open again and remove
+
+| Action | Command |
+| --- | --- |
+| Close, from inside | `exit` |
+| Open the same container again | `docker start -ai mhcbi` |
+| List all containers, also closed ones | `docker ps -a` |
+| Remove a closed container | `docker rm mhcbi` |
+| List images | `docker images` |
+| Remove the image | `docker rmi mhcbi:dev` |
+
+`docker run` is used once for each name. If it reports that the name is already in use, the container exists: open it with `docker start -ai mhcbi`.
+
+For a single task, replace `--name mhcbi` with `--rm`. The container is then removed automatically on `exit`. The image and the work directory remain.
 
 Do not publish ports with `-p`: the pipeline has no network service.
+
+### Good practice
+
+- Do not install programs by hand in a container to keep them. Add them to the Dockerfile and build again. A change made by hand is lost with the container and is recorded nowhere.
+- Remove containers that are no longer needed. A new one starts in seconds.
+- After changing the Dockerfile, build again and open a **new** container. An existing container keeps using the old image.
+
+### Further reading
+
+- Introduction to Docker: https://docs.docker.com/get-started/
+- All options of `docker run`: https://docs.docker.com/reference/cli/docker/container/run/
+- Host directories in containers: https://docs.docker.com/engine/storage/bind-mounts/
 
 ## Security: keep Docker off when it is not in use
 
