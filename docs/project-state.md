@@ -100,7 +100,7 @@ Audited at every checkpoint.
 | D18 | A Dockerfile in the repository, built locally, not distributed. The host needs only Docker, git and disk space | 0007 |
 | D19 | Stage 4, GAMESS and FMO, is out of scope for 2.1.0. The code is preserved unchanged | - |
 | D20 | The eight unreachable Bash scripts are tools invoked by hand. They are kept and documented. The broken and unreachable files are deleted only after 2.1.0 proves the pipeline runs without them | 0006 |
-| D23 | The plan is split into Part I, work needing no external software, and Part II, work needing the chemistry programs in Docker | - |
+| D23 | The plan is split into Phase A, which installs the chemistry programs in a locally built Docker image and runs the legacy pipeline unchanged, and Part I, the structural work that follows | - |
 | D24 | Facio is an engineering tool, not part of the science. It is replaceable and places no constraint on the design | - |
 | D25 | The VMD version used in 2020 is unreachable. The project proceeds with a current version and treats any difference as upgrade work | - |
 | D26 | The licence becomes AGPL-3.0. Third-party components are recorded in `THIRD-PARTY` and are not covered by it | 0008 |
@@ -160,7 +160,7 @@ validation.
 The numbers are stable identifiers. Open:
 
 1. **22.** The tolerance for numerical comparison against the archived MOPAC2016 results.
-   Needs a running open-source MOPAC. Blocks any claim of validation. Step 9.
+   Needs a running open-source MOPAC. Blocks any claim of validation. Part I step 8.
 2. **24.** The exact default installation path for 2.1.0.
 3. **28.** Which PDB form Facio consumed. Low importance: Facio is an engineering tool and
    replaceable (D24).

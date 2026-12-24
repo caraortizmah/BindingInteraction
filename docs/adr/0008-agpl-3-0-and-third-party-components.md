@@ -2,12 +2,13 @@
 
 Status: accepted
 Date: 2026-12-24
+Revised: 2026-12-24. Corrected the context: the image is built locally and not distributed
 
 ## Context
 
-The pipeline is released under GPL-3.0. From 2.1.0 it is distributed as a container image
-built locally, which makes deployment on infrastructure reachable over a network more
-likely than before.
+The pipeline is released under GPL-3.0. From 2.1.0 it runs in a container image that each
+user builds locally and that is not distributed (ADR 0007). Running in a container makes
+deployment on infrastructure reachable over a network more likely than before.
 
 GPL-3.0 obliges anyone who distributes a modified version to publish their changes. It
 places no obligation on anyone who runs a modified version as a service without
