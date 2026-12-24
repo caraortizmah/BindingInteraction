@@ -15,6 +15,7 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
 - Architecture decision records in `docs/adr/`, numbered 0001 to 0008
 - `THIRD-PARTY`, recording the origin, citation and licence status of components that are
   not the work of this project: the VMD Dowser plugin files and the DFTB3 3OB parameter set
+- `docker/`, a Dockerfile and instructions for an image with the five required external programs: MOPAC 23.2.6, VMD 1.9.3 with Dowser, UCSF Chimera 1.20, Open Babel 3.1.1 and PROPKA 3.5.1. It is built locally and not distributed
 - `docs/archive/project-state-2.0.0.md`, a findings report recording what 2.0.0 was: the
   environment that last worked, program versions, file formats as actually used, the
   reference calculation and its numbers, and measurements of the code

@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-24
+Revised: 2026-12-24. Chimera 1.20 was tested and is the version in use
 
 ## Context
 
@@ -59,6 +60,6 @@ meaning of commands already in users' hands. Naming them now costs a few lines o
 
 - Chimera, in some version, must be installed to validate stage 2. It is one of the five
   required programs.
-- Which version works is unknown until tested, and the result is recorded as a decision.
+- UCSF Chimera 1.20 is the version in use. It installs in the Docker image, and `swapaa` with the Dunbrack library runs with `--nogui --script` on the short test structure. The scripts of the pipeline itself are tested in step A2.
 - Documentation must not describe the classic path as obsolete while it is the default.
 - When a predictor is added, this ADR is superseded.

@@ -1,8 +1,7 @@
 # MHCBI project state
 
 Date: 2026-12-24
-Checkpoint: step 0 (documentation skeleton), revised with archive evidence. No code change
-yet.
+Checkpoint: step A1 complete. The external programs are installed in a Docker image. No change to the pipeline code yet.
 
 ## How to resume
 
@@ -24,10 +23,7 @@ that produced the published numbers can no longer run. The project moves to the 
 MOPAC, and the archive evidence frozen in `test/mopac2016/` is the numerical reference. See
 ADR 0001.
 
-The pipeline has not been run for about five years. None of the six external programs it
-drives (MOPAC, VMD with Dowser, Open Babel, UCSF Chimera, PROPKA, GAMESS) is installed on
-any available machine, so the pipeline cannot currently be executed end to end. This is
-the main obstacle, and it is a prerequisite for the goal rather than a later chore.
+The pipeline has not been run for about five years. The five required programs (MOPAC, VMD with Dowser, Open Babel, UCSF Chimera, PROPKA) are installed in a locally built Docker image since 2026-12-24, and each was tested on its own. The pipeline itself has not been run in that image yet. That is step A2. GAMESS is not installed, because stage 4 is out of scope (D19).
 
 What is known about the current state, established by reading and linting the repository:
 
@@ -107,6 +103,7 @@ Audited at every checkpoint.
 | D27 | The Tcl files `dowser.tcl` and `dowser_beta.tcl` come from the VMD Dowser plugin, under the University of Illinois Open Source License. The Dowser program is separate and is cited; no licence statement accompanies it. Replacing it is a later goal | 0008 |
 | D28 | Programming is delegated. Architecture, decisions and scientific judgement are not | - |
 | D29 | Get "from A to B" style first. The legacy scripts run unchanged in the container before anything is rewritten | - |
+| D30 | `source/dowser.tcl` is removed in Part I step 9, after the legacy pipeline has run. The pipeline copies this file but never loads it: VMD provides its own. `source/dowser_beta.tcl` stays, with its licence | 0008 |
 
 ## Plan
 
@@ -120,7 +117,7 @@ The legacy scripts are the only thing proven to have worked. Running them unchan
 2026 container attributes every failure to the environment rather than to a change made
 here, and produces the list of what seven years broke (D29).
 
-- [ ] A1. Dockerfile with the five required programs: MOPAC (open source), Open Babel 3,
+- [x] A1. Dockerfile with the five required programs: MOPAC (open source), Open Babel 3,
       VMD with Dowser, Chimera, PROPKA. GAMESS excluded (D19)
 - [ ] A2. Run the legacy short test unchanged inside the container. Record every failure.
       The repository is **copied** into the image rather than mounted, because `init.sh`
@@ -147,7 +144,8 @@ here, and produces the list of what seven years broke (D29).
 - [ ] 8. Measure the tolerance: run `test/mopac2016/1BX2_P11_2A.mop` under the open-source
       MOPAC and compare against the archived `.arc`. Revises ADR 0001
 - [ ] 9. Delete the broken and unreachable files, now that the pipeline has been proven to
-      run without them (ADR 0006). Separate commit
+      run without them (ADR 0006). Separate commit. This includes `source/dowser.tcl` and the
+      lines that copy it in `part1.sh`, `organizer.sh` and `organizer-sh` (D30)
 - [ ] 9a. Checkpoint: focus audit, documentation, project state. Release 2.1.0
 
 Order matters. Phase A before everything, so that failures are attributable. Tests before

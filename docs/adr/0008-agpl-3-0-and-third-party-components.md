@@ -68,7 +68,7 @@ distributed.
 pipeline and offers it as a network service without distributing it, which is the case the
 move to containers makes plausible.
 
-**Remove the VMD Dowser plugin files and obtain them from the VMD installation.** Not chosen for now: the licence permits keeping them, and `dowser_beta.tcl` is a modified version that the pipeline needs. `dowser.tcl` is provided by VMD and may be removed later.
+**Remove the VMD Dowser plugin files and obtain them from the VMD installation.** Not chosen for now: the licence permits keeping them, and `dowser_beta.tcl` is a modified version that the pipeline needs. `dowser.tcl` is provided by VMD and never loaded from this repository, so it is removed in Part I step 9.
 
 **Remove the DFTB3 parameters and require users to download them.** Rejected: they are
 included for reproducibility of published work, and dftb.org already distributes them
@@ -83,7 +83,7 @@ implicitly covered files originating elsewhere would be inaccurate.
   transcribed by hand.
 - The README statement "This pipeline is an open source tool (GPL-3.0 Licence)" is updated.
 - `setup.py` declares `'License :: GNU General Public License v3.0'`, which is not a valid
-  classifier in any case. It is corrected now and removed with `setup.py` later.
+  classifier in any case. It is corrected in Part I, when `setup.py` is replaced.
 - A licence change is user-visible, so it is listed first in the CHANGELOG for 2.1.0.
 - Any component added later that is not the work of this project is added to `THIRD-PARTY`
   at the same time, not afterwards.
