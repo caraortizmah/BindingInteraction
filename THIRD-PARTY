@@ -1,0 +1,110 @@
+THIRD-PARTY COMPONENTS
+======================
+
+This file lists material distributed with MHCBI that is not the work of this project.
+None of it is covered by the LICENSE file at the root of this repository.
+
+The MHCBI pipeline additionally drives several external programs that it does not
+distribute. Those are listed at the end for completeness.
+
+
+1. Dowser
+---------
+
+Files:    source/dowser.tcl
+          source/dowser_beta.tcl
+
+Origin:   Dowser, developed in the Hermans laboratory, University of North Carolina.
+
+Citation: Zhang, L. and Hermans, J. "Hydrophilicity of cavities in proteins."
+          Proteins, 1996, 24(4), 433. PMID 9162944.
+          DOI 10.1002/(SICI)1097-0134(199604)24:4<433::AID-PROT3>3.0.CO;2-F
+
+Original distribution point:
+          https://danger.med.unc.edu/hermans/dowser/dowser.htm
+          Unreachable since at least 2018.
+
+Licence:  No licence statement accompanies these files, and none was found at the
+          original distribution point. The software has been unmaintained for more
+          than seven years.
+
+          MHCBI does not claim ownership or authorship of Dowser. It is used and
+          cited. Material published without a licence statement remains reserved to
+          its authors by default.
+
+
+2. DFTB3 3OB parameter set
+--------------------------
+
+Files:    misc/param_DFTB3/3ob-3-1/*.skf
+          misc/param_DFTB3/3ob-3-1/README
+
+Origin:   Third-Order Parametrization for Organic and Biological Systems (3OB),
+          distributed by dftb.org.
+          https://dftb.org/parameters/download/3ob/3ob-3-1-cc
+
+Citations: J. Chem. Theory Comput., 2013, 9, 338-354.
+           J. Chem. Theory Comput., 2014, 10, 1518-1537.
+           J. Phys. Chem. B, 2015, 119, 1062-1082.
+           J. Chem. Theory Comput., 2015, 11, 332-342.
+
+Licence:  Distributed by dftb.org under its own terms. Included here so that the
+          published calculations can be reproduced. MHCBI does not claim ownership
+          or authorship of this parameter set.
+
+
+External programs driven but not distributed
+--------------------------------------------
+
+These are obtained and installed by the user. They are not part of this repository and
+MHCBI does not claim ownership or authorship of any of them. Each carries its own
+licence, and the user is bound by it.
+
+Two of them forbid redistribution. A container image built for MHCBI therefore must not
+be published to a registry, shared, or placed where other users can run it. It is built
+locally and used locally.
+
+
+  MOPAC
+    Role:         semi-empirical quantum chemistry; optimisation and single points
+    Note:         MOPAC2016 required a per-site licence key. The open-source MOPAC
+                  does not. Cite as its own documentation specifies.
+
+  Open Babel
+    Role:         chemical file format conversion
+    Licence:      GPL-2.0
+    Cite as its own documentation specifies.
+
+  VMD
+    Role:         runs Dowser for water placement; invoked as "vmd -dispdev text"
+    Licence:      University of Illinois / TCBG, academic and non-commercial use.
+                  Redistribution restricted: the licence permits providing the
+                  software only to parties registered with Illinois (clause 4).
+    Obtain from:  https://www.ks.uiuc.edu/Research/vmd/
+    Citation required by the licence (clause 6):
+                  Humphrey, W., Dalke, A. and Schulten, K. "VMD - Visual Molecular
+                  Dynamics." J. Molecular Graphics, 1996, 14, 33-38.
+                  The licence also requires electronic documents to carry a direct
+                  link to the VMD page above.
+
+  UCSF Chimera
+    Role:         residue substitution using the Dunbrack rotamer library
+    Licence:      The Regents of the University of California, non-commercial.
+                  Redistribution prohibited: the Software and any Improvements may
+                  not be distributed or transferred to third parties without prior
+                  written permission (clause 2). A request for a copy must be
+                  refused and the requester referred to the UCSF page (clause 3).
+                  "Non-commercial" is defined to include the funding source of the
+                  work, not only its purpose.
+    Obtain from:  https://www.cgl.ucsf.edu/chimera/
+    Citation required by the licence (clause 5), in the form given in Chimera's own
+    documentation.
+
+  PROPKA
+    Role:         protonation state prediction
+    Cite as its own documentation specifies.
+
+  GAMESS
+    Role:         optional; Fragment Molecular Orbital calculations
+    Licence:      requires a signed agreement with the distributing group.
+    Cite as its own documentation specifies.

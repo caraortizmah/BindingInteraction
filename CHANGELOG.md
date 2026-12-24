@@ -12,7 +12,9 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
 
 - `docs/project-state.md`, recording where the project stands, the decisions in force and
   the plan, so that the repository alone is enough to resume work
-- Architecture decision records in `docs/adr/`, numbered 0001 to 0007
+- Architecture decision records in `docs/adr/`, numbered 0001 to 0008
+- `THIRD-PARTY`, recording the origin, citation and licence status of components that are
+  not the work of this project: the Dowser Tcl sources and the DFTB3 3OB parameter set
 - `docs/archive/project-state-2.0.0.md`, a findings report recording what 2.0.0 was: the
   environment that last worked, program versions, file formats as actually used, the
   reference calculation and its numbers, and measurements of the code
@@ -23,6 +25,8 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
 
 ### Changed
 
+- **Licence changed from GPL-3.0 to AGPL-3.0.** Components that are not the work of this
+  project are recorded in `THIRD-PARTY` and are not covered by it
 - ADR 0001 revised: the MOPAC2016 licence lapsed around 2021-04-29, so the project moves to
   the open-source MOPAC and the archived outputs become the numerical reference
 - ADR 0004 revised: the field-counting risk was overstated. Measurement shows comfortable

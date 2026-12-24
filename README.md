@@ -31,7 +31,8 @@ Molecules must be fragmented prior to single point energy calculation, when the 
 ## MHCBI 2.0.0
 
 The aim of the `MHCBI` pipeline is to automate tasks regarding binding energy methodology for MHC-like systems requiring several replications for estimating receptor-ligand interactions.
-This pipeline is an open source tool (GPL-3.0 Licence) and is intended to be adapted, modified or used according to user needs.
+This pipeline is an open source tool (AGPL-3.0 Licence) and is intended to be adapted, modified or used according to user needs.
+Components distributed with the pipeline that are not its own work, such as the Dowser Tcl sources and the DFTB3 3OB parameter set, are listed in `THIRD-PARTY` and are not covered by that licence.
 
 ### Download
 
@@ -89,6 +90,13 @@ For further information read all documentation available in `docs` folder.
 * gawk
 * sed
 * vim
+
+### Citing the software used
+
+VMD and UCSF Chimera require, as a condition of their licences, that publications
+acknowledge their use by citation. The required citations, the licence terms of every
+external program, and the origin of the third-party material distributed with this
+pipeline are recorded in `THIRD-PARTY`.
 
 ### Requirements - Specialized softwares
 
