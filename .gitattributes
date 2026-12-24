@@ -1,0 +1,2 @@
+# MOPAC archive files are data. GitHub reads .arc as the Arc language.
+*.arc -linguist-detectable
