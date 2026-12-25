@@ -12,7 +12,7 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
 
 - `docs/project-state.md`, recording where the project stands, the decisions in force and
   the plan, so that the repository alone is enough to resume work
-- Architecture decision records in `docs/adr/`, numbered 0001 to 0009
+- Architecture decision records in `docs/adr/`, numbered 0001 to 0010
 - `THIRD-PARTY`, recording the origin, citation and licence status of components that are
   not the work of this project: the VMD Dowser plugin files and the DFTB3 3OB parameter set
 - `docker/`, a Dockerfile and instructions for an image with the five required external programs: MOPAC 23.2.6, VMD 1.9.3 with Dowser, UCSF Chimera 1.20, Open Babel 3.1.1 and PROPKA 3.5.1. It is built locally and not distributed
@@ -23,6 +23,15 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
   the input, the archive output and the MOPAC-written PDB, with a README recording their
   provenance and the reference heat of formation. Nothing in that folder is run or
   regenerated
+
+### Verified
+
+- **The short test reproduces the 2020 structures.** Every heavy atom count matches the
+  reference set `test/si_short`, the receptor matches including its hydrogens, and
+  complex = receptor + ligand holds exactly. One hydrogen differs, on HIS 12 of the peptide,
+  because PROPKA 3.5.1 protonates it where PROPKA 3.1 did not. The structural criteria of
+  ADR 0001 are met. The energies have not yet been compared. See
+  `docs/adr/0010-propka-version-and-the-protonation-of-his-p-12.md`
 
 ### Fixed
 

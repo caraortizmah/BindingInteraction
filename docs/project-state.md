@@ -25,7 +25,9 @@ ADR 0001.
 
 The pipeline had not been run for about five years. The five required programs (MOPAC, VMD with Dowser, Open Babel, UCSF Chimera, PROPKA) are installed in a locally built Docker image since 2026-12-24. GAMESS is not installed, because stage 4 is out of scope (D19).
 
-Since 2026-12-25 the legacy short test runs end to end in that image and produces the nine structures of the reference set `test/si_short`. One regression had to be repaired to get there, recorded in ADR 0009: Open Babel 3 discards the chain identifiers and renumbers the residues when it joins the Dowser waters. Whether the numbers reproduce the published results is not yet known, and is measured in Part I. Stages 1 to 3 have been exercised only on the short test; the straight test and stage 4 have not been run.
+Since 2026-12-25 the legacy short test runs end to end in that image and produces the nine structures of the reference set `test/si_short`. One regression had to be repaired to get there, recorded in ADR 0009: Open Babel 3 discards the chain identifiers and renumbers the residues when it joins the Dowser waters.
+
+The structures were compared with the 2020 set. Every heavy atom count is identical, the receptor is identical including its hydrogens, and complex = receptor + ligand holds exactly. One hydrogen differs, on HIS 12 of the peptide, because PROPKA 3.5.1 protonates it where PROPKA 3.1 did not. The structural criteria of ADR 0001 are therefore met for the short test, and the single deviation is traced to its cause and accepted in ADR 0010. The energies have not been compared; that is open question 22. Stages 1 to 3 have been exercised only on the short test; the straight test and stage 4 have not been run.
 
 What is known about the current state, established by reading and linting the repository:
 
@@ -105,6 +107,7 @@ Audited at every checkpoint.
 | D27 | The Tcl files `dowser.tcl` and `dowser_beta.tcl` come from the VMD Dowser plugin, under the University of Illinois Open Source License. The Dowser program is separate and is cited; no licence statement accompanies it. Replacing it is a later goal | 0008 |
 | D28 | Programming is delegated. Architecture, decisions and scientific judgement are not | - |
 | D29 | Get "from A to B" style first. The legacy scripts run unchanged in the container before anything is rewritten | - |
+| D32 | PROPKA 3.5.1 is used, and its protonation assignment is accepted where it differs from PROPKA 3.1. The difference is documented, not removed. Reproducing a published number exactly requires PROPKA 3.1 | 0010 |
 | D31 | The chain identifiers and residue numbers are restored after the Open Babel join, by `source/restore_residue_ids.sh`. Open Babel 3 rewrites both, which breaks the substitutions without reporting an error | 0009 |
 | D30 | `source/dowser.tcl` is removed in Part I step 9, after the legacy pipeline has run. The pipeline copies this file but never loads it: VMD provides its own. `source/dowser_beta.tcl` stays, with its licence | 0008 |
 
@@ -180,6 +183,10 @@ The numbers are stable identifiers. Open:
 
 ### Core and science
 
+- Regenerating the reference structures of `test/si_short` and `test/si_straight` with the
+  current software, as a deliberate decision with its own record. Now that the pipeline is
+  known to run on current programs, moving the reference forward is a choice rather than a
+  risk. Not done while the 2020 set is still the evidence that the method reproduces
 - Stage 4, GAMESS and FMO. Preserved unchanged in 2.1.0, reviewed later. It was already
   unconfigured at 2.0.0 and its difficulty is unchanged, so nothing is lost by deferring it
 - Replacing Facio with an open-source fragmentation tool. Facio is an engineering step, not
