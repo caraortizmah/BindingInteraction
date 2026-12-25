@@ -49,6 +49,7 @@ cp -p $arg/source/dowser_loops_script.sh dowser/
 cp -p $arg/source/dowser_beta.tcl dowser/folder_1/
 cp -p $arg/source/dowser.tcl dowser/folder_1/
 cp -p $arg/source/prepare_st1.tcl dowser/folder_1/
+cp -p $arg/source/restore_residue_ids.sh dowser/folder_1/
 cp -p $arg/source/prepare_st2.tcl dowser/folder_1/
 cd dowser/
 ./dowser_loops_script.sh $name_pdb ${VMD} ${BABEL}

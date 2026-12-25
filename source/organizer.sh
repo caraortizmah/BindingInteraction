@@ -56,6 +56,7 @@ cp ../../source/dowser_beta.tcl .
 cp ../../source/dowser_loops_script.sh .
 cp ../../source/dowser.tcl .
 cp ../../source/prepare_st1.tcl .
+cp ../../source/restore_residue_ids.sh .
 cp ../../source/prepare_st2.tcl .
 cp ../../source/script_addH_tooptH.sh .
 cp ../../source/script_cleaning_dow.sh .

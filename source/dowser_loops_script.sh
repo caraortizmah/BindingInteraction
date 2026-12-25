@@ -80,6 +80,7 @@ do
     done
 
     ${BABEL} processed-for-dowser.pdb ${k} -O step_"$iter".pdb -j
+    ./restore_residue_ids.sh step_"$iter".pdb processed-for-dowser.pdb ${k} #restoring the chain identifiers and residue numbers that Open Babel rewrites when it joins
     #babel -processed-for-dowser.pdb $k -opdb step_"$iter".pdb #manual mode
 
   else
@@ -93,6 +94,7 @@ do
     done
 
     ${BABEL} -j -ipdb processed-for-dowser.pdb ${k} -opdb step_"$iter".pdb
+    ./restore_residue_ids.sh step_"$iter".pdb processed-for-dowser.pdb ${k} #restoring the chain identifiers and residue numbers that Open Babel rewrites when it joins
     #babel -j -ipdb processed-for-dowser.pdb $k -opdb step_"$iter".pdb #manual mode
 
   fi
