@@ -1,7 +1,7 @@
 # MHCBI project state
 
 Date: 2026-12-24
-Checkpoint: step A1 complete. The external programs are installed in a Docker image. No change to the pipeline code yet.
+Checkpoint: steps A1 to A3 complete. The external programs are installed in a Docker image, and the legacy short test runs end to end in it. One repair to the pipeline code, ADR 0009.
 
 ## How to resume
 
@@ -23,7 +23,9 @@ that produced the published numbers can no longer run. The project moves to the 
 MOPAC, and the archive evidence frozen in `test/mopac2016/` is the numerical reference. See
 ADR 0001.
 
-The pipeline has not been run for about five years. The five required programs (MOPAC, VMD with Dowser, Open Babel, UCSF Chimera, PROPKA) are installed in a locally built Docker image since 2026-12-24, and each was tested on its own. The pipeline itself has not been run in that image yet. That is step A2. GAMESS is not installed, because stage 4 is out of scope (D19).
+The pipeline had not been run for about five years. The five required programs (MOPAC, VMD with Dowser, Open Babel, UCSF Chimera, PROPKA) are installed in a locally built Docker image since 2026-12-24. GAMESS is not installed, because stage 4 is out of scope (D19).
+
+Since 2026-12-25 the legacy short test runs end to end in that image and produces the nine structures of the reference set `test/si_short`. One regression had to be repaired to get there, recorded in ADR 0009: Open Babel 3 discards the chain identifiers and renumbers the residues when it joins the Dowser waters. Whether the numbers reproduce the published results is not yet known, and is measured in Part I. Stages 1 to 3 have been exercised only on the short test; the straight test and stage 4 have not been run.
 
 What is known about the current state, established by reading and linting the repository:
 
@@ -103,6 +105,7 @@ Audited at every checkpoint.
 | D27 | The Tcl files `dowser.tcl` and `dowser_beta.tcl` come from the VMD Dowser plugin, under the University of Illinois Open Source License. The Dowser program is separate and is cited; no licence statement accompanies it. Replacing it is a later goal | 0008 |
 | D28 | Programming is delegated. Architecture, decisions and scientific judgement are not | - |
 | D29 | Get "from A to B" style first. The legacy scripts run unchanged in the container before anything is rewritten | - |
+| D31 | The chain identifiers and residue numbers are restored after the Open Babel join, by `source/restore_residue_ids.sh`. Open Babel 3 rewrites both, which breaks the substitutions without reporting an error | 0009 |
 | D30 | `source/dowser.tcl` is removed in Part I step 9, after the legacy pipeline has run. The pipeline copies this file but never loads it: VMD provides its own. `source/dowser_beta.tcl` stays, with its licence | 0008 |
 
 ## Plan
@@ -119,10 +122,10 @@ here, and produces the list of what seven years broke (D29).
 
 - [x] A1. Dockerfile with the five required programs: MOPAC (open source), Open Babel 3,
       VMD with Dowser, Chimera, PROPKA. GAMESS excluded (D19)
-- [ ] A2. Run the legacy short test unchanged inside the container. Record every failure.
+- [x] A2. Run the legacy short test unchanged inside the container. Record every failure.
       The repository is **copied** into the image rather than mounted, because `init.sh`
       modifies the clone
-- [ ] A3. Fix only what the environment broke. Update the decisions and documents from what
+- [x] A3. Fix only what the environment broke. Update the decisions and documents from what
       A2 revealed, before any structural work begins
 
 ### Part I - structural work, no external software required

@@ -12,7 +12,7 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
 
 - `docs/project-state.md`, recording where the project stands, the decisions in force and
   the plan, so that the repository alone is enough to resume work
-- Architecture decision records in `docs/adr/`, numbered 0001 to 0008
+- Architecture decision records in `docs/adr/`, numbered 0001 to 0009
 - `THIRD-PARTY`, recording the origin, citation and licence status of components that are
   not the work of this project: the VMD Dowser plugin files and the DFTB3 3OB parameter set
 - `docker/`, a Dockerfile and instructions for an image with the five required external programs: MOPAC 23.2.6, VMD 1.9.3 with Dowser, UCSF Chimera 1.20, Open Babel 3.1.1 and PROPKA 3.5.1. It is built locally and not distributed
@@ -23,6 +23,14 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
   the input, the archive output and the MOPAC-written PDB, with a README recording their
   provenance and the reference heat of formation. Nothing in that folder is run or
   regenerated
+
+### Fixed
+
+- **The substitutions produced nothing, and could have named the wrong residues.** Open
+  Babel 3 relabels the chains and renumbers the residues of a joined molecule, so the
+  peptide lost chain P and its numbering when the Dowser waters were merged. Open Babel 2,
+  used until 2020, preserved both. `source/restore_residue_ids.sh` restores them after the
+  join. See `docs/adr/0009-restore-identifiers-after-the-open-babel-join.md`
 
 ### Changed
 
