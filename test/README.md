@@ -1,5 +1,12 @@
 # The MHCBI pipeline test
 
+The Python checks run offline, against the files in this folder. Install the package
+first, then run them:
+
+    pip install -e .[test]
+    pytest
+
+
 The `MHCBI test` is aimed at testing that the pipeline uses all the specialized programs and has been correctly configured.
 
 ## Notepadding

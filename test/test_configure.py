@@ -6,16 +6,14 @@ there and expect their neighbours beside them. `misc/` is different: it holds th
 A project configured without GAMESS never reads it, so it is not copied.
 """
 
-import sys
 from pathlib import Path
 
 import pytest
 
+from BindingInteraction import mhcbi
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-sys.path.insert(0, str(ROOT))  # until the package is installed from pyproject.toml
-
-from BindingInteraction import mhcbi  # noqa: E402
 
 REQUIRED = ("mopac", "propka", "vmd", "babel", "chimera")
 

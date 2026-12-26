@@ -15,6 +15,12 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Added
 
+- `pyproject.toml`. The Python installs with `pip install -e .`, which puts `mhcbi` on the
+  path and makes `BindingInteraction` importable without help. The modules use the standard
+  library alone, so pip installs no dependencies; the pipeline's own requirements are the
+  five external programs, which pip does not install. `setup.py` and `setup.cfg` are
+  removed: they declared version 1.0.1 against the current 2.1.0, a universal Python 2 and
+  3 wheel, and an entry point of their own
 - `test/test_harness.py`, checks on the test harness itself. `source/tester.sh` calls no
   external program, so a whole run is fabricated from empty files in the shape a real run
   leaves behind, with MOPAC's banner written into the outputs. Three of its four checks
@@ -37,6 +43,8 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Changed
 
+- The three test files no longer insert the repository root into `sys.path`. They import
+  the installed package, so the suite runs from any directory
 - **The test harness counted the failures among the passes.** `source/tester.sh` searched
   its outputs for `NORMALLY`, which is also inside `ABNORMALLY`, so a job that ended
   abnormally was counted once as passed and once as failed. It now searches for

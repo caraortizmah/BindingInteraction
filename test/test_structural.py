@@ -11,16 +11,14 @@ They attach to the files the pipeline produces, not to the scripts that produce 
 they survive the replacement of those scripts by Python.
 """
 
-import sys
 from pathlib import Path
 
 import pytest
 
+from BindingInteraction import validate
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-sys.path.insert(0, str(ROOT))  # until the package is installed from pyproject.toml
-
-from BindingInteraction import validate  # noqa: E402
 
 ARCHIVE = HERE / "mopac2016"
 MUTATIONS = HERE / "listm_test-tmp"

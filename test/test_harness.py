@@ -19,7 +19,6 @@ What it pins:
 import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -33,6 +32,9 @@ VARIANTS = ("noW", "P02_2A", "P06_2A")
 SUBSTITUTIONS = ("P02", "P06")
 NORMAL = "          *  JOB ENDED NORMALLY  *\n"
 ABNORMAL = "          *  JOB ENDED ABNORMALLY  *\n"
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
 
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
