@@ -122,6 +122,14 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 | D34 | 2.1.0 carries one claim, that the pipeline runs again, and changes nothing about how it is invoked. The layout, the Python modules in use and the replaced reference sets are 2.2.0; Python replacing the shell is 3.0.0 | 0012 |
 | D33 | Validation is structural. The test checks that the pipeline builds the molecules the manual describes and that the composition matches the reference. Energies are not compared across program generations | 0011 |
 | D35 | The structural check is three checks, not one: one run is internally consistent, a run against a reference set, and the coordinate formats. The first needs no reference and so survives the replacement of the reference sets. Only the second takes a reference directory | 0011 |
+| D36 | The Python package installs the Python and nothing else. `pip install`, and in time PyPI, delivers the modules and the `mhcbi` command; the shell pipeline is installed by `./init.sh` from a clone | 0013 |
+| D37 | `./init.sh` is kept and keeps working. Every script it installs is reused. The release in which it is gone is 3.0.0 | 0013 |
+| D38 | Three host directories with fixed meanings: `~/mhcbi-docker` for the VMD and Chimera installers, `~/mhcbi-work` for the clone and the installation, and a results directory of the user's choosing, `~/mhcbi-results` by default. Each is offered as a default inside the container | 0013 |
+| D39 | A project's work is written outside the clone and outside the installation. Results are generated data and do not belong where code lives | 0013 |
+| D40 | Configuration is one JSON file for each user, holding the five program paths and the default results directory, reconfigurable at any time. `paths.out` and `pro_paths.out` are still generated into the project in the legacy format | 0013 |
+| D41 | The container is optional and encouraged. Results are written to the host so that they survive it; a test is the exception | 0013 |
+| D42 | The Python grows beside the shell and takes functions from it one at a time. Shell is converted where there is a reason, and left alone where there is not | 0013 |
+| D43 | The DFTB3 3OB parameter set is copied into a project only when GAMESS is configured. Only the FMO stage reads it, and it is 76.7 MB against 12 to 48 MB of results | 0013 |
 | D32 | PROPKA 3.5.1 is used, and its protonation assignment is accepted where it differs from PROPKA 3.1. The difference is documented, not removed. Reproducing a published number exactly requires PROPKA 3.1 | 0010 |
 | D31 | The chain identifiers and residue numbers are restored after the Open Babel join, by `source/restore_residue_ids.sh`. Open Babel 3 rewrites both, which breaks the substitutions without reporting an error | 0009 |
 | D30 | `source/dowser.tcl` is removed in Part I step 9, after the legacy pipeline has run. The pipeline copies this file but never loads it: VMD provides its own. `source/dowser_beta.tcl` stays, with its licence | 0008 |
@@ -132,9 +140,10 @@ The remaining Part I steps, all of them 2.2.0 work. Order matters: tests before 
 sweep, because 358 unquoted expansions cannot be changed safely without something that
 proves the output is unchanged.
 
-- [ ] 1. `mhcbi` installer in Python 3: does not modify the clone, repeatable, writes the
-      existing `paths.out` and `pro_paths.out` unchanged. The test working directory moves
-      outside the clone, to the configured work path
+- [ ] 1. `mhcbi` installer in Python 3, to the layout of ADR 0013: does not modify the
+      clone, repeatable, writes the existing `paths.out` and `pro_paths.out` unchanged, and
+      stands beside `./init.sh` rather than in place of it. The test working directory moves
+      outside the clone, and results go to the user's results directory
 - [x] 3. Offline tests: `BindingInteraction/validate.py` and `test/test_structural.py`.
       Heavy atoms and residues conserved, complex = receptor + ligand, the substitution
       applied where the mutation list names it, and the three coordinate forms
@@ -153,10 +162,13 @@ proves the output is unchanged.
       and `docs/README.md`. Seven files, not four: the Requirements pair names PROPKA 3.1
       and a MOPAC build with CUDA libraries, and `docs/README.md` sends readers there
       first
-- [ ] 11. The working directory holds data only. A run copies 67 of the pipeline's own
-      scripts 150 times into 16 directories, duplicates one dowser folder, and carries
-      76.7 MB of DFTB3 parameters for a method out of scope, against 12 to 48 MB of
-      results. The installer decides the layout, so this belongs with step 1
+- [ ] 11. The working directory holds data only, as ADR 0013 requires. A run copies 67 of
+      the pipeline's own scripts 150 times into 16 directories, duplicates one dowser
+      folder, and copied 76.7 MB of DFTB3 parameters for a method out of scope, against 12
+      to 48 MB of results. The parameter set is already conditional on GAMESS (D43); this
+      step ends the copying of the scripts and adds the second mount, so that
+      results land in the results directory instead of being moved there afterwards.
+      `docker/README.md` is updated in the same step
 - [ ] 12. The test harness must be able to fail. `tester.sh` counts `JOB ENDED NORMALLY`,
       which MOPAC prints even when it refuses the geometry; test for the `.arc` instead.
       `test_mhcbi.sh` begins with `rm -rf workdir_test`, which deletes the other variant's
@@ -172,9 +184,12 @@ proves the output is unchanged.
 
 The numbers are stable identifiers. Open:
 
-1. **24.** The exact default installation path.
-2. **28.** Which PDB form Facio consumed. Low importance: Facio is an engineering tool and
+1. **28.** Which PDB form Facio consumed. Low importance: Facio is an engineering tool and
    replaceable (D24).
+
+Closed:
+
+- **24.** The installation layout. Closed 2026-12-26 by ADR 0013 and D36 to D42.
 
 ## Future
 
@@ -204,6 +219,12 @@ The numbers are stable identifiers. Open:
   retire the last Python 2.7 dependency. A scientific change, not a technical one
 - Whether machine-learned affinity and semi-empirical binding energy should be compared,
   and what that comparison would mean
+
+### Engineering and packaging
+
+- Per-project configuration of which external programs a project uses, such as another
+  MOPAC version or another protonation program. It becomes worth a mechanism when there is
+  a second choice to make; see ADR 0013
 
 ### Documentation
 

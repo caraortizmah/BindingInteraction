@@ -218,7 +218,13 @@ def configure(args: argparse.Namespace) -> int:
     for directory in ("optimizations", "mutations", "calculations", "fmo-calculations"):
         (project / directory).mkdir(parents=True, exist_ok=True)
 
-    for directory in ("source", "misc"):
+    copied = ["source"]
+    # misc/ holds the DFTB3 3OB parameter set, 76.7 MB in 226 files, which only the FMO
+    # stage in GAMESS reads. A project configured without GAMESS never opens it, so it is
+    # not copied. Configuring GAMESS later copies it, because configure is repeatable.
+    if programs.get("gamess", NO_GAMESS) != NO_GAMESS:
+        copied.append("misc")
+    for directory in copied:
         source = repository / directory
         if source.is_dir():
             shutil.copytree(source, project / directory, dirs_exist_ok=True)

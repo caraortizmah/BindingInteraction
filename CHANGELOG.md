@@ -15,6 +15,14 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Added
 
+- `docs/adr/0013-the-installation-layout.md`, closing open question 24. The Python package
+  installs the Python and nothing else; `./init.sh` is kept and keeps working, and the
+  release in which it is gone is 3.0.0. Three host directories keep fixed meanings, a
+  project's work is written outside the clone and outside the installation, configuration
+  is one JSON file for each user, and the container is optional and encouraged with results
+  written to the host. Part of this layout was already implemented in
+  `BindingInteraction/mhcbi.py` while the question was recorded as open; the record now
+  matches the code
 - `BindingInteraction/validate.py` and `test/test_structural.py`, the structural checks of
   ADR 0011 written as something runnable. Three checks kept apart: one run is internally
   consistent, which needs no reference and so survives the replacement of the reference
@@ -25,6 +33,10 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Changed
 
+- **A project without GAMESS no longer carries the DFTB3 parameters.** `mhcbi configure`
+  copied `misc/` into every project, 76.7 MB in 226 files, which only the FMO stage in
+  GAMESS reads. The copy is now made when GAMESS is configured and skipped when it is not.
+  Configuring GAMESS later copies it, because `configure` is repeatable
 - **The archive evidence carries two optimisation marks, not one.**
   `test/mopac2016/1BX2_P11_2A.arc` marks 79 of its 6225 atoms `+1`, the atoms selected by
   the `OPT(...)` keyword line, and the remaining 6146 `+0`. Three documents stated that
