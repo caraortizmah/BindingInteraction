@@ -130,6 +130,8 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 | D41 | The container is optional and encouraged. Results are written to the host so that they survive it; a test is the exception | 0013 |
 | D42 | The Python grows beside the shell and takes functions from it one at a time. Shell is converted where there is a reason, and left alone where there is not | 0013 |
 | D43 | The DFTB3 3OB parameter set is copied into a project only when GAMESS is configured. Only the FMO stage reads it, and it is 76.7 MB against 12 to 48 MB of results | 0013 |
+| D44 | A MOPAC step is counted as passed on `ENDED NORMALLY`. The bare word `NORMALLY` is also inside `ABNORMALLY`, so searching for it counted every abnormal ending among the passes as well | 0011 |
+| D45 | `tester.sh` is tested against a fabricated run rather than a calculated one. It calls no external program, so a run can be built from empty files in the right shape. A complete calculation costs hours; the fabricated one costs a tenth of a second | 0011 |
 | D32 | PROPKA 3.5.1 is used, and its protonation assignment is accepted where it differs from PROPKA 3.1. The difference is documented, not removed. Reproducing a published number exactly requires PROPKA 3.1 | 0010 |
 | D31 | The chain identifiers and residue numbers are restored after the Open Babel join, by `source/restore_residue_ids.sh`. Open Babel 3 rewrites both, which breaks the substitutions without reporting an error | 0009 |
 | D30 | `source/dowser.tcl` is removed in Part I step 9, after the legacy pipeline has run. The pipeline copies this file but never loads it: VMD provides its own. `source/dowser_beta.tcl` stays, with its licence | 0008 |

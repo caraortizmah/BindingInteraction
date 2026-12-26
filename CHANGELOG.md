@@ -15,6 +15,10 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Added
 
+- `test/test_harness.py`, checks on the test harness itself. `source/tester.sh` calls no
+  external program, so a whole run is fabricated from empty files in the shape a real run
+  leaves behind, with MOPAC's banner written into the outputs. Three of its four checks
+  fail against the previous `tester.sh`, which is what they were written to catch
 - `docs/adr/0013-the-installation-layout.md`, closing open question 24. The Python package
   installs the Python and nothing else; `./init.sh` is kept and keeps working, and the
   release in which it is gone is 3.0.0. Three host directories keep fixed meanings, a
@@ -33,6 +37,19 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Changed
 
+- **The test harness counted the failures among the passes.** `source/tester.sh` searched
+  its outputs for `NORMALLY`, which is also inside `ABNORMALLY`, so a job that ended
+  abnormally was counted once as passed and once as failed. It now searches for
+  `ENDED NORMALLY`, which matches the one banner and cannot match the other
+- **Stage 3 reported a complete run as incomplete.** It compared the number of substituted
+  structures with the number of final PDB files. Each structure yields three files, the
+  complex, the receptor and the ligand, so the two counts could never be equal and every
+  run reported incomplete, including the runs of 2020
+- **The test runner no longer destroys the results of the other variant.**
+  `test/test_mhcbi.sh` removed the whole of `workdir_test` before asking which test to run,
+  although each variant keeps its results in a folder of its own. That is how the short
+  test results were lost on 2026-12-25. It now removes only the chosen variant's folder,
+  and asks first
 - **A project without GAMESS no longer carries the DFTB3 parameters.** `mhcbi configure`
   copied `misc/` into every project, 76.7 MB in 226 files, which only the FMO stage in
   GAMESS reads. The copy is now made when GAMESS is configured and skipped when it is not.

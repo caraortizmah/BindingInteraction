@@ -299,7 +299,10 @@ cd final_pdbs
 
 let num2=$(ls *.pdb | wc -l)
 
-if [ "${num}" -eq "${num2}" ]; then
+# Each substituted structure yields three final files: the complex, the receptor and
+# the ligand. Comparing the two counts directly can never hold, so a complete run was
+# always reported as incomplete.
+if [ "${num2}" -eq "$((num * 3))" ]; then
   echo -e "Stage 3: Overall substituted and charged PDB structures found...           \e[1;32m passed \e[0m"
 elif [ "${num2}" -eq "0" ]; then
   echo -e "Stage 3: Overall substituted and charged PDB structures found...           \e[1;31m failed \e[0m"
@@ -324,11 +327,14 @@ echo "****** MHCBI says: ******"
 echo "  Explicitly scanning"
 echo " "
 
-grep "NORMALLY" */*/*.out
-grep "NORMALLY" */*/*/*.out
+# The word NORMALLY is also inside ABNORMALLY, so a search for it counted every
+# abnormal ending among the passes as well. ENDED NORMALLY matches the one banner
+# and cannot match the other.
+grep "ENDED NORMALLY" */*/*.out
+grep "ENDED NORMALLY" */*/*/*.out
 
-let subtotal1=$(grep "NORMALLY" */*/*.out | wc -l)
-let subtotal2=$(grep "NORMALLY" */*/*/*.out | wc -l)
+let subtotal1=$(grep "ENDED NORMALLY" */*/*.out | wc -l)
+let subtotal2=$(grep "ENDED NORMALLY" */*/*/*.out | wc -l)
 
 let total=$(($subtotal1+$subtotal2))
 echo -e "Total results passed ... \e[1;32m $total \e[0m"
