@@ -1,0 +1,86 @@
+"""Checks on what `mhcbi configure` writes into a project directory.
+
+The pipeline's own code is copied into each project, because the shell scripts run from
+there and expect their neighbours beside them. `misc/` is different: it holds the DFTB3
+3OB parameter set, 76.7 MB in 226 files, which is read only by the FMO stage in GAMESS.
+A project configured without GAMESS never reads it, so it is not copied.
+"""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(ROOT))  # until the package is installed from pyproject.toml
+
+from BindingInteraction import mhcbi  # noqa: E402
+
+REQUIRED = ("mopac", "propka", "vmd", "babel", "chimera")
+
+
+def executable(directory: Path, name: str) -> Path:
+    """A file that exists and can be run, standing in for an external program."""
+    path = directory / name
+    path.write_text("#!/bin/sh\nexit 0\n")
+    path.chmod(0o755)
+    return path
+
+
+@pytest.fixture
+def repository(tmp_path, monkeypatch):
+    """A small stand-in for the clone, so a test never copies the real parameter set."""
+    root = tmp_path / "clone"
+    (root / "source").mkdir(parents=True)
+    (root / "source" / "part1.sh").write_text("#!/bin/bash\n")
+    # configure copies organizer.sh to the project root and runs it. A stand-in that
+    # exits cleanly keeps this test about what is copied, not about what organizer does.
+    (root / "source" / "organizer.sh").write_text("#!/bin/bash\nexit 0\n")
+    (root / "misc" / "param_DFTB3" / "3ob-3-1").mkdir(parents=True)
+    (root / "misc" / "param_DFTB3" / "3ob-3-1" / "C-C.skf").write_text("parameters\n")
+    monkeypatch.setattr(mhcbi, "repository_root", lambda: root)
+    return root
+
+
+@pytest.fixture
+def programs(tmp_path):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    return {name: str(executable(bin_dir, name)) for name in REQUIRED}
+
+
+def configure(tmp_path, programs, gamess=None):
+    structure = tmp_path / "molecule.pdb"
+    structure.write_text("ATOM      1  N   ALA A   1      0.000   0.000   0.000\n")
+    work = tmp_path / "work"
+    arguments = [
+        "configure", "--batch",
+        "--pdb", str(structure),
+        "--work", str(work),
+        "--name", "project",
+    ]
+    for name, path in programs.items():
+        arguments += [f"--{name}", path]
+    if gamess:
+        arguments += ["--gamess", gamess]
+    assert mhcbi.main(arguments) == 0
+    return work / "project"
+
+
+def test_the_pipeline_scripts_are_copied_into_the_project(tmp_path, repository, programs):
+    project = configure(tmp_path, programs)
+    assert (project / "source" / "part1.sh").is_file()
+
+
+def test_the_dftb3_parameters_are_not_copied_without_gamess(tmp_path, repository, programs):
+    """The parameter set is 76.7 MB and only the FMO stage in GAMESS reads it. A project
+    configured without GAMESS must not carry it."""
+    project = configure(tmp_path, programs)
+    assert not (project / "misc").exists(), "misc/ was copied although GAMESS is not configured"
+
+
+def test_the_dftb3_parameters_are_copied_with_gamess(tmp_path, repository, programs):
+    gamess = executable(tmp_path / "bin", "gamess")
+    project = configure(tmp_path, programs, gamess=str(gamess))
+    assert (project / "misc" / "param_DFTB3" / "3ob-3-1" / "C-C.skf").is_file()
