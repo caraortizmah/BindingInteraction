@@ -1,5 +1,9 @@
 """The coordinate file formats the MHCBI pipeline reads and writes.
 
+Groundwork for the Python rewrite. Nothing in the pipeline calls this module yet; the
+shell scripts still do this work. It is released in 2.2.0. See
+docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md.
+
 Three forms carry the same atoms, and the shell scripts tell them apart by counting
 whitespace fields. That is ambiguous: an archive coordinate line and a converted PDB line
 both have twelve fields. This module identifies a line by its shape instead.

@@ -20,6 +20,17 @@ The `MHCBI pipeline` has two test versions: shortened 1BX2 and 3OXS PDB structur
 
 Shortened 1BX2 is the `short test` and shortened 3OXS the `straight test`. They differ in size (3OXS has about double the amount of residues).
 
+## The reference sets and the current structures
+
+`si_short` and `si_straight` hold the structures produced in 2020, under the software of
+that time. They remain here as the historical reference.
+
+They are no longer the expectation a run is judged against. `structural-comparison.md`
+records what the 2026 pipeline builds, how it compares with these sets, and why the
+comparison is made on composition rather than on energies. The sets are replaced by
+structures from the current pipeline in 2.2.0. See
+`../docs/adr/0011-validation-is-structural-not-numerical.md`.
+
 ## Additional files
 
 The test folder contains two folders named as `si_short` and `si_straight`.

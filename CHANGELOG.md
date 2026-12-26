@@ -8,11 +8,26 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
 
 ## [Unreleased]
 
+Work towards 2.2.0: the working directory holding data only, the two Python modules
+actually called by the pipeline, the reference sets replaced by structures from the current
+runs, and the test-harness defects. See
+`docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
+
+## [2.1.0] - 2026-12-26
+
+**The pipeline runs again.** The software stack it was written against is gone: the
+MOPAC2016 licence lapsed around 2021-04-29 and the other four programs have moved on by
+several major versions. This release rebuilds the environment, fixes the one regression
+that the change of versions introduced, and shows that the structures the pipeline builds
+still match the published method.
+
+Nothing here changes how the pipeline is invoked.
+
 ### Added
 
 - `docs/project-state.md`, recording where the project stands, the decisions in force and
   the plan, so that the repository alone is enough to resume work
-- Architecture decision records in `docs/adr/`, numbered 0001 to 0011
+- Architecture decision records in `docs/adr/`, numbered 0001 to 0012
 - `THIRD-PARTY`, recording the origin, citation and licence status of components that are
   not the work of this project: the VMD Dowser plugin files and the DFTB3 3OB parameter set
 - `docker/`, a Dockerfile and instructions for an image with the five required external programs: MOPAC 23.2.6, VMD 1.9.3 with Dowser, UCSF Chimera 1.20, Open Babel 3.1.1 and PROPKA 3.5.1. It is built locally and not distributed
@@ -24,13 +39,23 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
   provenance and the reference heat of formation. Nothing in that folder is run or
   regenerated
 
+- `BindingInteraction/structure.py` and `BindingInteraction/mhcbi.py`, groundwork for the
+  Python rewrite. They are present in this release but **nothing in the pipeline calls
+  them**; they are released in 2.2.0, where something does. `structure.py` reads and writes
+  the three coordinate forms and was validated by round trip on 23 files and 42,411 atoms;
+  `mhcbi.py` writes the legacy `paths.out` and `pro_paths.out` and probes the five programs
+
 ### Verified
 
-- **The short test reproduces the 2020 structures.** Every heavy atom count matches the
-  reference set `test/si_short`, the receptor matches including its hydrogens, and
-  complex = receptor + ligand holds exactly. One hydrogen differs, on HIS 12 of the peptide,
-  because PROPKA 3.5.1 protonates it where PROPKA 3.1 did not. The structural criteria of
-  ADR 0001 are met. The energies have not yet been compared. See
+- **Both test systems run end to end and reproduce the 2020 structures.** The short test
+  (1BX2, MHC class II) and the straight test (3OXS, MHC class I), 19 checks each, 3
+  complexes, 3 receptors and 3 ligands each. Every structure of the straight test, and the
+  noW and P02 structures of the short test, have heavy-atom compositions identical to the
+  reference sets; hydrogens differ by at most two; complex = receptor + ligand is exact for
+  every element. The structural criteria of ADR 0001 are met. See
+  `test/structural-comparison.md`
+- **The protonation differs in one place.** PROPKA 3.5.1 protonates HIS 12 of the short
+  test's peptide where PROPKA 3.1 did not. See
   `docs/adr/0010-propka-version-and-the-protonation-of-his-p-12.md`
 
 ### Changed in the plan

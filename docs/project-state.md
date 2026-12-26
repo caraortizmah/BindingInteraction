@@ -143,6 +143,7 @@ not a reason to change the method now.
 | D27 | The Tcl files `dowser.tcl` and `dowser_beta.tcl` come from the VMD Dowser plugin, under the University of Illinois Open Source License. The Dowser program is separate and is cited; no licence statement accompanies it. Replacing it is a later goal | 0008 |
 | D28 | Programming is delegated. Architecture, decisions and scientific judgement are not | - |
 | D29 | Get "from A to B" style first. The legacy scripts run unchanged in the container before anything is rewritten | - |
+| D34 | 2.1.0 carries one claim, that the pipeline runs again, and changes nothing about how it is invoked. The layout, the Python modules in use and the replaced reference sets are 2.2.0; Python replacing the shell is 3.0.0 | 0012 |
 | D33 | Validation is structural. The test checks that the pipeline builds the molecules the manual describes and that the composition matches the reference. Energies are not compared across program generations | 0011 |
 | D32 | PROPKA 3.5.1 is used, and its protonation assignment is accepted where it differs from PROPKA 3.1. The difference is documented, not removed. Reproducing a published number exactly requires PROPKA 3.1 | 0010 |
 | D31 | The chain identifiers and residue numbers are restored after the Open Babel join, by `source/restore_residue_ids.sh`. Open Babel 3 rewrites both, which breaks the substitutions without reporting an error | 0009 |
