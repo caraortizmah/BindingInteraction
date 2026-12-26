@@ -2,6 +2,8 @@
 
 Status: accepted
 Date: 2026-12-24
+Revised: 2026-12-26. The requirement of a measured numerical tolerance is superseded by
+ADR 0011. The structural criteria below stand.
 
 ## Context
 

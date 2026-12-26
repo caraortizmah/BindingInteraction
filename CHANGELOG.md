@@ -12,7 +12,7 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
 
 - `docs/project-state.md`, recording where the project stands, the decisions in force and
   the plan, so that the repository alone is enough to resume work
-- Architecture decision records in `docs/adr/`, numbered 0001 to 0010
+- Architecture decision records in `docs/adr/`, numbered 0001 to 0011
 - `THIRD-PARTY`, recording the origin, citation and licence status of components that are
   not the work of this project: the VMD Dowser plugin files and the DFTB3 3OB parameter set
 - `docker/`, a Dockerfile and instructions for an image with the five required external programs: MOPAC 23.2.6, VMD 1.9.3 with Dowser, UCSF Chimera 1.20, Open Babel 3.1.1 and PROPKA 3.5.1. It is built locally and not distributed
@@ -32,6 +32,17 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
   because PROPKA 3.5.1 protonates it where PROPKA 3.1 did not. The structural criteria of
   ADR 0001 are met. The energies have not yet been compared. See
   `docs/adr/0010-propka-version-and-the-protonation-of-his-p-12.md`
+
+### Changed in the plan
+
+- **Validation is structural, not numerical.** Comparing energies across a change of
+  program generation mixes two parameterisations and cannot be given a meaning: the same
+  complex differs by 30 and 165 kcal/mol between the 2020 and 2026 geometries, while the
+  identical geometry differs by 0.164 per cent between the two MOPAC versions. The test now
+  checks that the pipeline builds the molecules the manual describes and that the
+  composition matches the reference. See
+  `docs/adr/0011-validation-is-structural-not-numerical.md` and
+  `test/structural-comparison.md`
 
 ### Fixed
 
