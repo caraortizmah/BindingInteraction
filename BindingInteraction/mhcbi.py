@@ -23,11 +23,22 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
 import sys
 from pathlib import Path
+
+VERSION_PROBES = {
+    "mopac": (["--version"],),
+    "propka": (["--version"],),
+    "babel": (["-V"],),
+    "vmd": (["-dispdev", "text", "-e", os.devnull],),
+    "chimera": (["--version"], ["--nogui", "--silent", "--version"]),
+    "gamess": (),
+}
+VERSION_PATTERN = re.compile(r"\b(\d+\.\d+(?:\.\d+)*)\b")
 
 PROGRAMS = (
     ("mopac", "MOPAC", True),
@@ -125,6 +136,60 @@ def collect_programs(args: argparse.Namespace, saved: dict) -> dict[str, str]:
     return chosen
 
 
+def program_version(path: Path, key: str) -> str:
+    """Ask a program for its version. Each one answers differently, and some not at all."""
+    for probe in VERSION_PROBES.get(key, ()):
+        try:
+            result = subprocess.run(
+                [str(path), *probe],
+                text=True, capture_output=True, timeout=30, stdin=subprocess.DEVNULL,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        for line in (result.stdout + result.returncode * "" + result.stderr).splitlines():
+            if "version" in line.lower() or key in line.lower():
+                found = VERSION_PATTERN.search(line)
+                if found:
+                    return found.group(1)
+    return "unknown"
+
+
+def check(args: argparse.Namespace) -> int:
+    """Report each required program as found or missing, with its version."""
+    recorded: dict[str, str] = {}
+    project = resolve(args.project) if args.project else Path.cwd()
+    config_file = project / CONFIG_NAME
+    if config_file.is_file():
+        recorded = json.loads(config_file.read_text()).get("programs", {})
+        print(f"Using the programs recorded in {config_file}\n")
+
+    missing = []
+    print(f"{'Program':<14}{'Status':<10}{'Version':<12}Path")
+    for key, label, required in PROGRAMS:
+        value = getattr(args, key) or recorded.get(key) or find_program(key)
+        if key == "gamess" and (not value or value == NO_GAMESS):
+            print(f"{label:<14}{'skipped':<10}{'':<12}not used in 2.1.0")
+            continue
+        if not value:
+            print(f"{label:<14}{'MISSING':<10}{'':<12}not found on PATH")
+            if required:
+                missing.append(label)
+            continue
+        path = resolve(value)
+        if not path.is_file() or not os.access(path, os.X_OK):
+            print(f"{label:<14}{'MISSING':<10}{'':<12}{path} is not executable")
+            if required:
+                missing.append(label)
+            continue
+        print(f"{label:<14}{'found':<10}{program_version(path, key):<12}{path}")
+
+    if missing:
+        print(f"\nMissing: {', '.join(missing)}")
+        return 1
+    print("\nAll required programs are present.")
+    return 0
+
+
 def configure(args: argparse.Namespace) -> int:
     repository = repository_root()
 
@@ -213,6 +278,16 @@ def main(argv: list[str] | None = None) -> int:
         "--batch", action="store_true", help="never ask; fail if an answer is missing"
     )
     configure_parser.set_defaults(func=configure)
+
+    check_parser = sub.add_parser(
+        "check", help="report each required program as found or missing, with version"
+    )
+    check_parser.add_argument(
+        "--project", help=f"project directory holding {CONFIG_NAME}; default the current one"
+    )
+    for key, label, _ in PROGRAMS:
+        check_parser.add_argument(f"--{key}", help=f"absolute path of {label}")
+    check_parser.set_defaults(func=check)
 
     args = parser.parse_args(argv)
     return args.func(args)
