@@ -1,2 +1,3 @@
-# BindingInteraction-v1.0.1
-name = "BindingInteraction"
+"""BindingInteraction: the MHCBI pipeline."""
+
+__version__ = "2.1.0"
