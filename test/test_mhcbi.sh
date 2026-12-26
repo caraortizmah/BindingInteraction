@@ -31,7 +31,6 @@ echo "cleaning previous test"
 rm -f *.out
 rm -f *.log
 rm -f conf.sh
-rm -rf workdir_test
 
 while :
 do
@@ -64,6 +63,23 @@ do
   fi
 
 done
+
+# The results of each variant live in their own folder under workdir_test. Removing
+# the whole of workdir_test destroyed the other variant's results as well, which is
+# how the short test results were lost on 2026-12-25. Only the chosen variant is
+# removed, and only after saying so.
+if [ -d "workdir_test/${WORK_NAME}" ]; then
+  read -p "Delete the previous results in workdir_test/${WORK_NAME}? (y/n): " answer
+  case "${answer,,}" in
+    y|yes)
+      rm -rf "workdir_test/${WORK_NAME}"
+      ;;
+    *)
+      echo "Keeping them. Move them aside and run the test again."
+      exit 1
+      ;;
+  esac
+fi
 
 PDB_PATH=$PWD
 WORK_PATH=$(echo "${PWD}/workdir_test")
