@@ -1,5 +1,10 @@
 # MOPAC2016 archive evidence
 
+Corrected 2026-12-26: the `.arc` row below said that every coordinate carries `+0`. The
+file carries `+1` on the atoms the `OPT(...)` keyword selected, which is part of what this
+evidence records. The closing section is rewritten because the tolerance it described was
+closed without one; see `../../docs/adr/0011-validation-is-structural-not-numerical.md`.
+
 **This folder is archive evidence. Nothing here is run, and nothing here is regenerated.**
 
 These files were produced on 28 April 2020 by MOPAC2016, Version 20.119L, under a
@@ -18,7 +23,7 @@ They exist for two purposes:
 | File | What it is |
 | --- | --- |
 | `1BX2_P11_2A.mop` | the MOPAC input. 9 whitespace fields per coordinate line, coordinates at fields 7, 8, 9 |
-| `1BX2_P11_2A.arc` | the MOPAC archive output. 12 fields, because each coordinate carries a `+0` flag; coordinates at fields 7, 9, 11 |
+| `1BX2_P11_2A.arc` | the MOPAC archive output. 12 fields, because each coordinate carries an optimisation flag; coordinates at fields 7, 9, 11. 79 of the 6225 atoms carry `+1`, the atoms the `OPT(...)` keyword selected; the remaining 6146 carry `+0` |
 | `1BX2_P11_2A.pdb` | written by MOPAC with the `PDBOUT` keyword. 13 fields: `PROT` in columns 73-76, the standard segment-identifier field, and the atomic partial charge in the temperature-factor column |
 
 The full `.out` file, 2.5 MB of mostly SCF iteration tables, is deliberately not committed.
@@ -51,8 +56,14 @@ what was actually done is recorded as a decision in the project state document.
 ## Comparing against this
 
 Run `1BX2_P11_2A.mop` under the open-source MOPAC and compare the heat of formation and the
-geometry against `1BX2_P11_2A.arc`. The difference measured there decides the tolerance for
-the whole project. That tolerance is not yet established.
+geometry against `1BX2_P11_2A.arc`. Measured on 2026-12-26: -33182.77717 kcal/mol against
+the archived -33237.22922, a difference of 54.45 kcal/mol or 0.164 per cent, with identical
+empirical formula, molecular weight and filled orbital count.
+
+No tolerance follows from that figure. A quantity compared across a change of program
+generation mixes two parameterisations, so validation is structural instead. The reasoning
+is in `../../docs/adr/0011-validation-is-structural-not-numerical.md`, and the structural
+comparison is in `../structural-comparison.md`.
 
 Do not expect the numbers to match exactly. A different version of a semi-empirical
 optimiser reaches a different local minimum. Do not compare these files byte for byte.
