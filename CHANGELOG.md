@@ -10,8 +10,8 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
 
 Work towards 2.2.0: the working directory holding data only, the two Python modules
 actually called by the pipeline, the reference sets replaced by structures from the current
-runs, and the test-harness defects. See
-`docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
+runs, the test-harness defects, and the removal of the unreachable virtual-machine link
+from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ## [2.1.0] - 2026-12-26
 

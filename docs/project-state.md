@@ -110,7 +110,7 @@ not a reason to change the method now.
 | D3 | The Chimera rotamer path is the evidence that the published work reproduces. It must keep working | 0001, 0003 |
 | D4 | The classic path is the **temporary** default. New methods are added as options; once validated one becomes default and the classic path becomes an archive option | 0003 |
 | D15 | The project moves to the open-source MOPAC. The archived MOPAC2016 outputs in `test/mopac2016/` are the numerical reference for that move | 0001 |
-| D16 | Formatting differences in PDB and in other programs' output are not failures. Only structural facts and numbers within tolerance are | 0001 |
+| D16 | Formatting differences in PDB and in other programs' output are not failures. Only structural facts are; the numerical half of this is withdrawn by D33 | 0001, 0011 |
 | D17 | The committed scripts must be reconciled with what produced the published results: BFGS for hydrogen optimisation, `1SCF` for partial optimisations | - |
 | D21 | MOPAC partial charges are preserved wherever possible. They were discarded by the awk conversion; where MOPAC writes them, they are kept | - |
 | D22 | The PDB segment-identifier column (`PROT`, columns 73-76) is handled everywhere, not only in `script_H_mut.sh`. 13-field files must not be silently dropped | - |
@@ -185,26 +185,27 @@ here, and produces the list of what seven years broke (D29).
       `pyproject.toml`, one version number
 - [ ] 7. Reconcile the scripts with actual practice: BFGS for hydrogen optimisation, `1SCF`
       for partial optimisations (D17)
-- [ ] 8. Measure the tolerance: run `test/mopac2016/1BX2_P11_2A.mop` under the open-source
-      MOPAC and compare against the archived `.arc`. Revises ADR 0001
+- [x] 8. ~~Measure the tolerance against the archived MOPAC2016 results.~~ Closed without
+      a tolerance: the quantity has no meaning across a change of program generation. The
+      measurement was made and is recorded in ADR 0011 and `test/structural-comparison.md`
 - [ ] 9. Delete the broken and unreachable files, now that the pipeline has been proven to
       run without them (ADR 0006). Separate commit. This includes `source/dowser.tcl` and the
       lines that copy it in `part1.sh`, `organizer.sh` and `organizer-sh` (D30)
-- [ ] 9a. Checkpoint: focus audit, documentation, project state. Release 2.1.0
+- [ ] 9a. Checkpoint: focus audit, documentation, project state
+
+Steps 1 and 3 to 9 are 2.2.0 work. 2.1.0 is released before them and carries one claim,
+that the pipeline runs again (ADR 0012, D34).
 
 Order matters. Phase A before everything, so that failures are attributable. Tests before
 the quoting sweep, because 358 unquoted expansions cannot be changed safely without
-something that proves the output is unchanged. The tolerance before any claim of
-validation.
+something that proves the output is unchanged.
 
 ## Open questions
 
 The numbers are stable identifiers. Open:
 
-1. **22.** The tolerance for numerical comparison against the archived MOPAC2016 results.
-   Needs a running open-source MOPAC. Blocks any claim of validation. Part I step 8.
-2. **24.** The exact default installation path for 2.1.0.
-3. **28.** Which PDB form Facio consumed. Low importance: Facio is an engineering tool and
+1. **24.** The exact default installation path for 2.1.0.
+2. **28.** Which PDB form Facio consumed. Low importance: Facio is an engineering tool and
    replaceable (D24).
 
 ## Future

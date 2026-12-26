@@ -2,6 +2,12 @@
 
 Status: accepted
 Date: 2026-12-24
+Revised: 2026-12-26. ADR 0012 fixes what 2.1.0 contains. The installation procedure does
+not change in 2.1.0 after all: the shell entry points are untouched and only the route to
+the external programs is new, which is the Docker image. The departure from semantic
+versioning described below therefore applies to the releases that follow, not to this one.
+The requirement that the README describe the installation clearly is met by its Installing
+section.
 
 ## Context
 
