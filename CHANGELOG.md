@@ -13,8 +13,29 @@ actually called by the pipeline, the reference sets replaced by structures from 
 runs, the test-harness defects, and the removal of the unreachable virtual-machine link
 from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
+### Added
+
+- `BindingInteraction/validate.py` and `test/test_structural.py`, the structural checks of
+  ADR 0011 written as something runnable. Three checks kept apart: one run is internally
+  consistent, which needs no reference and so survives the replacement of the reference
+  sets; a run compared with a reference set on composition; and the three coordinate forms,
+  their field counts, the segment identifier and the partial charges. They need no external
+  program and no third-party package. The suite runs against the committed data, and the
+  module takes any run directory from the command line
+
 ### Changed
 
+- **The archive evidence carries two optimisation marks, not one.**
+  `test/mopac2016/1BX2_P11_2A.arc` marks 79 of its 6225 atoms `+1`, the atoms selected by
+  the `OPT(...)` keyword line, and the remaining 6146 `+0`. Three documents stated that
+  every coordinate carries `+0` and that the `+1` form does not appear in the archive. The
+  marks record which atoms the published calculation was free to move, so they are part of
+  what the evidence records. Corrected in `docs/archive/project-state-2.0.0.md`,
+  `test/mopac2016/README.md` and `docs/adr/0004-input-validation-and-no-shell.md`. The
+  field count is twelve either way, so no conclusion drawn from it changes
+- `test/mopac2016/README.md` no longer describes a tolerance to be established. The
+  measurement is recorded and open question 22 was closed without one; see
+  `docs/adr/0011-validation-is-structural-not-numerical.md`
 - The documentation in `docs/` that describes the 2020 environment now says so. One line at
   the top of `Manual_MHCBI.txt`, `Manual_MHCBI.html`, `Install_documentation.txt`,
   `Install_documentation.html`, `Requirements.txt`, `Requirements.html` and `README.md`

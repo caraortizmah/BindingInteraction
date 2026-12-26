@@ -2,6 +2,11 @@
 
 Date: 2026-12-24
 Status: archived record of the state released as 2.0.0, tagged `v2.0.0`.
+Corrected: 2026-12-26. The archive carries both optimisation marks. The section on the
+`.arc` format stated that every coordinate carries `+0`, and that the `+1` form does not
+appear in the archive. Reading the file atom by atom shows otherwise, and the marks record
+which atoms the published calculation was free to move, so the error hid information about
+the method rather than a detail of the format.
 
 This document records what MHCBI 2.0.0 was, what environment it ran in, and what was
 measured about it before the 2026 upgrade began. It is written after the fact, from the
@@ -81,8 +86,14 @@ Three things to note, all confirmed as domain ground truth:
 
     N(ATOM      1  N   LYS A   2) -13.49811056 +0 -15.09545773 +0 -20.63147572 +0
 
-Twelve whitespace fields, because each coordinate carries a `+0` optimisation flag.
+Twelve whitespace fields, because each coordinate carries an optimisation flag.
 Coordinates are read at fields 7, 9 and 11. All 6225 lines parse.
+
+The flag is not always `+0`. Of the 6225 atoms, 6146 carry `+0` and 79 carry `+1`: the
+atoms selected by `OPT("P 11"=2.0,"P  14"=3.0,"P19"=2.0)` in the keyword line. The marks
+record which atoms the calculation was free to move, so the archive carries the restraint
+of the published partial optimisation and not only its geometry. The field count is twelve
+either way.
 
 ### MOPAC input, `.mop`
 
@@ -91,7 +102,8 @@ Coordinates are read at fields 7, 9 and 11. All 6225 lines parse.
 Nine fields, no flags. Coordinates at fields 7, 8 and 9. All 6225 lines parse.
 
 A second form exists: `script_joincoorspdb_to_mop.sh` writes restrained atoms with `+1`
-after each coordinate, which gives twelve fields. Not present in the archive files.
+after each coordinate, which gives twelve fields. The archive carries both marks, as
+recorded above.
 
 ### PDB written by MOPAC, with `PDBOUT`
 

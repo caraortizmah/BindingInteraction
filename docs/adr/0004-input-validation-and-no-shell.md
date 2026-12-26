@@ -2,6 +2,9 @@
 
 Status: accepted
 Date: 2026-12-24
+Revised: 2026-12-26. One sentence of the measurement below described the `.arc`
+optimisation flags as always `+0`. They are `+0` or `+1`. The field count is twelve either
+way, so the decision and its reasoning are unchanged.
 
 ## Context
 
@@ -47,8 +50,8 @@ and on measurement. Across 6225 atoms in the archive evidence, the widest coordi
 characters against a 13-character limit, the most negative coordinate is -59.73 against a
 merge threshold of -100, and the highest residue number is 193 against 1000. All 6225 lines
 parse correctly. The field counts are also correct rather than accidental: an `.arc`
-coordinate line carries a `+0` flag after each coordinate, giving 12 fields; a `.mop` line
-has no flags, giving 9. The item goes to the Future list, with two real cases recorded
+coordinate line carries an optimisation flag after each coordinate, `+0` or `+1`, giving 12
+fields either way; a `.mop` line has no flags, giving 9. The item goes to the Future list, with two real cases recorded
 there: a `.mop` with `+1` restraint flags has 12 fields rather than 9, and a MOPAC `PDBOUT`
 file has 13 rather than 12.
 
