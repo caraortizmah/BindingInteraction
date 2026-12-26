@@ -1,0 +1,222 @@
+"""Configuration and project setup for the MHCBI pipeline.
+
+Replaces init.sh, install.sh, setup.sh, pre-run.sh, conf.sh, paths.sh, pro_paths.sh
+and source/get_propaths.sh.
+
+Three rules it follows that those scripts did not:
+
+- It never writes inside the repository. Everything it creates goes under the work
+  directory the user chooses.
+- It is repeatable. Every answer can be given on the command line, and the answers are
+  recorded in mhcbi.json in the project directory, so a second run needs no typing.
+- It expands ~ and $HOME. The shell scripts read paths with `read`, which does not, so a
+  user who typed $HOME/mhcbi-work got a directory named literally $HOME.
+
+It does not ask whether the external programs are installed. It tests for them.
+
+paths.out and pro_paths.out are written in the format the pipeline scripts already parse,
+unchanged.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+PROGRAMS = (
+    ("mopac", "MOPAC", True),
+    ("propka", "PROPKA", True),
+    ("vmd", "VMD", True),
+    ("gamess", "GAMESS", False),
+    ("babel", "Open Babel", True),
+    ("chimera", "UCSF Chimera", True),
+)
+PROGRAM_ORDER = ("mopac", "propka", "vmd", "gamess", "babel", "chimera")
+NO_GAMESS = "no-gamess"
+CONFIG_NAME = "mhcbi.json"
+
+
+def resolve(value: str) -> Path:
+    """Expand ~ and environment variables, then make the path absolute."""
+    return Path(os.path.expandvars(os.path.expanduser(value.strip()))).absolute()
+
+
+def ask(prompt: str, default: str = "") -> str:
+    """Ask once. An empty answer takes the default when there is one."""
+    suffix = f" [{default}]" if default else ""
+    while True:
+        answer = input(f"{prompt}{suffix}: ").strip()
+        if answer:
+            return answer
+        if default:
+            return default
+        print("  An answer is needed.")
+
+
+def find_program(name: str) -> str:
+    """Look for a program on PATH, so the user is asked only when it is not there."""
+    found = shutil.which(name)
+    return found or ""
+
+
+def repository_root() -> Path:
+    """The clone this module was imported from. Read only."""
+    return Path(__file__).resolve().parent.parent
+
+
+def write_paths_out(target: Path, values: list[str]) -> None:
+    """paths.out, in the format conf.sh writes and organizer.sh parses."""
+    body = "\n".join(f"{i} :{v}" for i, v in enumerate(values, start=1))
+    target.write_text(
+        "***Path List***\n"
+        "***Do not change any word in this file***\n"
+        f"{body}\n"
+        "***\n"
+    )
+
+
+def write_pro_paths_out(target: Path, values: list[str]) -> None:
+    """pro_paths.out, in the format conf.sh writes.
+
+    source/get_propaths.sh writes the same file with a stray double quote on the header
+    line. The pipeline selects lines by number, so the header is never read, and the clean
+    form is used here.
+    """
+    body = "\n".join(f"{i} :{v}" for i, v in enumerate(values, start=1))
+    target.write_text(
+        "***Program path List***\n"
+        "***Do not change any word in this file***\n"
+        f"{body}\n"
+        "***\n"
+    )
+
+
+def make_executable(directory: Path) -> None:
+    for pattern in ("*.sh", "*.tcl"):
+        for path in directory.glob(pattern):
+            path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+
+def collect_programs(args: argparse.Namespace, saved: dict) -> dict[str, str]:
+    """Program paths, from the command line, then the saved answers, then PATH, then ask."""
+    chosen: dict[str, str] = {}
+    for key, label, required in PROGRAMS:
+        value = getattr(args, key) or saved.get(key) or find_program(key)
+        if not value and not args.batch:
+            default = NO_GAMESS if key == "gamess" else ""
+            value = ask(f"Absolute path of {label}", default)
+        if key == "gamess" and (not value or value == NO_GAMESS):
+            chosen[key] = NO_GAMESS
+            continue
+        if not value:
+            raise SystemExit(f"mhcbi: no path for {label}. Give --{key} PATH.")
+        path = resolve(value)
+        if not path.is_file() or not os.access(path, os.X_OK):
+            if required:
+                raise SystemExit(f"mhcbi: {label} is not an executable file: {path}")
+            print(f"  {label} is not executable at {path}, recording it anyway.")
+        chosen[key] = str(path)
+    return chosen
+
+
+def configure(args: argparse.Namespace) -> int:
+    repository = repository_root()
+
+    work_root = resolve(args.work or (not args.batch and ask(
+        "Work directory", str(Path.home() / "mhcbi-work"))) or str(Path.home() / "mhcbi-work"))
+    if work_root == repository or repository in work_root.parents:
+        raise SystemExit(
+            f"mhcbi: the work directory is inside the repository: {work_root}\n"
+            "       Choose a directory outside it, so a run cannot delete the clone."
+        )
+
+    pdb = resolve(args.pdb or (not args.batch and ask("PDB structure file")) or "")
+    if not pdb.is_file():
+        raise SystemExit(f"mhcbi: no such PDB file: {pdb}")
+
+    name = args.name or (not args.batch and ask("Project name", pdb.stem)) or pdb.stem
+    project = work_root / name
+
+    saved: dict = {}
+    config_file = project / CONFIG_NAME
+    if config_file.is_file():
+        saved = json.loads(config_file.read_text()).get("programs", {})
+
+    programs = collect_programs(args, saved)
+
+    for directory in ("optimizations", "mutations", "calculations", "fmo-calculations"):
+        (project / directory).mkdir(parents=True, exist_ok=True)
+
+    for directory in ("source", "misc"):
+        source = repository / directory
+        if source.is_dir():
+            shutil.copytree(source, project / directory, dirs_exist_ok=True)
+    make_executable(project / "source")
+
+    shutil.copy2(pdb, project / pdb.name)
+
+    write_paths_out(
+        project / "paths.out",
+        [str(repository), str(pdb.parent), pdb.name, str(work_root), name],
+    )
+    write_pro_paths_out(
+        project / "pro_paths.out",
+        [programs[key] for key in PROGRAM_ORDER],
+    )
+
+    config_file.write_text(json.dumps(
+        {
+            "repository": str(repository),
+            "pdb": str(pdb),
+            "work": str(work_root),
+            "name": name,
+            "programs": programs,
+        },
+        indent=2,
+    ) + "\n")
+
+    shutil.copy2(project / "source" / "organizer.sh", project / "organizer.sh")
+    result = subprocess.run(
+        ["bash", "organizer.sh"], cwd=project, text=True, capture_output=True
+    )
+    if result.returncode != 0:
+        sys.stderr.write(result.stdout + result.stderr)
+        raise SystemExit("mhcbi: organizer.sh failed")
+
+    print(f"Project ready: {project}")
+    print(f"  paths.out, pro_paths.out and {CONFIG_NAME} written")
+    print(f"  run the pipeline from there")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="mhcbi", description="Configure an MHCBI project."
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    configure_parser = sub.add_parser(
+        "configure", help="create or reconfigure a project directory"
+    )
+    configure_parser.add_argument("--pdb", help="PDB structure file")
+    configure_parser.add_argument("--work", help="work directory, outside the repository")
+    configure_parser.add_argument("--name", help="project name, default the PDB file stem")
+    for key, label, _ in PROGRAMS:
+        configure_parser.add_argument(f"--{key}", help=f"absolute path of {label}")
+    configure_parser.add_argument(
+        "--batch", action="store_true", help="never ask; fail if an answer is missing"
+    )
+    configure_parser.set_defaults(func=configure)
+
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
