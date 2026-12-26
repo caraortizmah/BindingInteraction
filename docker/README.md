@@ -5,6 +5,50 @@ locally and is never published. Two of the programs it contains are licensed in 
 forbid redistribution. See `docs/adr/0007-docker-for-the-chemistry-software.md` and
 `THIRD-PARTY`.
 
+## How the pieces fit
+
+The image is an installed system: the five external programs and nothing else. It holds no
+pipeline scripts and no project data. The pipeline is cloned and configured **inside a
+container**, in the work directory, which is a directory of the host made visible at the
+same absolute path inside. That is what keeps the results when the container is closed or
+removed, and it is why `setup.sh` can store absolute paths that mean the same thing on both
+sides.
+
+Installing the pipeline inside the container, rather than on the host, is strongly
+encouraged. The paths `setup.sh` asks for are then the paths of the programs in the image,
+which are fixed and listed below, and the installation cannot pick up a different version
+that happens to be on the host.
+
+```mermaid
+flowchart TB
+    subgraph HOST["On the host computer"]
+        direction LR
+        DL["~/mhcbi-docker<br/>VMD and Chimera,<br/>downloaded by hand"]
+        REPO["A clone of this repository<br/>holding docker/Dockerfile"]
+        WORK["~/mhcbi-work<br/>the work directory"]
+    end
+    DL --> BUILD["docker build<br/>reads the Dockerfile and fetches<br/>MOPAC, Dowser, Open Babel and PROPKA"]
+    REPO --> BUILD
+    BUILD --> IMG
+    subgraph IMG["The image, built once"]
+        direction LR
+        PR["The five external programs<br/>MOPAC 23.2.6, VMD 1.9.3 with Dowser,<br/>Chimera 1.20, Open Babel 3.1.1, PROPKA 3.5.1"]
+        NO["No pipeline scripts,<br/>no project data"]
+    end
+    IMG --> RUN["docker run<br/>starts a container from the image"]
+    WORK -. "made visible at the same<br/>absolute path inside" .-> RUN
+    RUN --> CT
+    subgraph CT["Inside the container"]
+        direction LR
+        CL["git clone the repository<br/>into the work directory"]
+        IN["./init.sh"]
+        SU["./setup.sh<br/>the paths it asks for are<br/>the programs of the image"]
+        PRU["./pre-run.sh<br/>the project and its PDB structure"]
+        CL --> IN --> SU --> PRU
+    end
+    CT --> OUT["Results are written in the work directory.<br/>It lives on the host, so it survives<br/>closing or removing the container"]
+```
+
 ## First: check that Docker is installed and working
 
     sudo systemctl start docker
