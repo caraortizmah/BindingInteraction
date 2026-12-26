@@ -1,3 +1,7 @@
+This document describes MHCBI 2.0.0 and the software environment of 2020. For the
+current environment and the supported way to install it, see the repository README
+and docker/README.md.
+
 #######              The MHCBI BindingInteraction               #########
 #######  https://github.com/caraortizmah/BindingInteraction.git #########
 

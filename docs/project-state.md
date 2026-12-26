@@ -145,9 +145,12 @@ proves the output is unchanged.
       run without them (ADR 0006). Separate commit. This includes `source/dowser.tcl` and the
       lines that copy it in `part1.sh`, `organizer.sh` and `organizer-sh` (D30)
 - [ ] 9a. Checkpoint: focus audit, documentation, project state
-- [ ] 10. Say which release the old documentation describes: one line at the top of
-      `docs/Manual_MHCBI.txt`, `docs/Manual_MHCBI.html`, `docs/Install_documentation.txt`
-      and `docs/Install_documentation.html`. First task after the release
+- [x] 10. Say which release the old documentation describes: one line at the top of
+      `docs/Manual_MHCBI.txt`, `docs/Manual_MHCBI.html`, `docs/Install_documentation.txt`,
+      `docs/Install_documentation.html`, `docs/Requirements.txt`, `docs/Requirements.html`
+      and `docs/README.md`. Seven files, not four: the Requirements pair names PROPKA 3.1
+      and a MOPAC build with CUDA libraries, and `docs/README.md` sends readers there
+      first
 - [ ] 11. The working directory holds data only. A run copies 67 of the pipeline's own
       scripts 150 times into 16 directories, duplicates one dowser folder, and carries
       76.7 MB of DFTB3 parameters for a method out of scope, against 12 to 48 MB of

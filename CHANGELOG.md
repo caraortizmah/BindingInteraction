@@ -13,6 +13,20 @@ actually called by the pipeline, the reference sets replaced by structures from 
 runs, the test-harness defects, and the removal of the unreachable virtual-machine link
 from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
+### Changed
+
+- The documentation in `docs/` that describes the 2020 environment now says so. One line at
+  the top of `Manual_MHCBI.txt`, `Manual_MHCBI.html`, `Install_documentation.txt`,
+  `Install_documentation.html`, `Requirements.txt`, `Requirements.html` and `README.md`
+  names the release each describes and points at the repository README and
+  `docker/README.md` for the current environment. The Requirements files name PROPKA 3.1
+  and a MOPAC build with CUDA libraries, and `docs/README.md` sends a new reader to them
+  first
+- `docs/adr/0010-propka-version-and-the-protonation-of-his-p-12.md` carries a dated
+  Revision 1. Its statements about comparing energies with 2020 were written while open
+  question 22 was still open and are superseded by
+  `docs/adr/0011-validation-is-structural-not-numerical.md`
+
 ## [2.1.0] - 2026-12-26
 
 **The pipeline runs again.** The software stack it was written against is gone: the

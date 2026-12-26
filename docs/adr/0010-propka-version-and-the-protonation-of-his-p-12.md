@@ -2,6 +2,8 @@
 
 Status: accepted
 Date: 2026-12-25
+Revised: 2026-12-26. The statements about comparing energies with 2020 are superseded by
+ADR 0011. See Revision 1 at the end. The structural findings below stand.
 
 ## Context
 
@@ -111,3 +113,34 @@ until the energies have been compared.
 Whether the protonation of HIS P 12 enters the restricted optimisation of a nearby
 substitution, which selects atoms within 2 angstroms of the substituted residue, has not
 been measured. It is recorded with open question 22 rather than assumed either way.
+
+## Revision 1, 2026-12-26
+
+ADR 0011 closed open question 22 without a tolerance and decided that validation is
+structural. Three statements above were written while that question was still open and no
+longer hold.
+
+**"The tolerance of open question 22 is therefore measured against the protonation that
+PROPKA 3.5.1 assigns."** There is no tolerance. The question is closed. The assignment
+PROPKA 3.5.1 makes is the one the current pipeline uses, and the result is compared with
+2020 on composition.
+
+**"Energies are compared against 2020 with this protonation difference stated."** Energies
+are not compared with 2020. A geometry optimised by MOPAC2016 belongs to that program's
+energy surface, so a single point computed on it by a current MOPAC mixes two
+parameterisations. Binding energies are computed and reported for the current software.
+
+**"That evidence is worth keeping until the energies have been compared."** The condition
+cannot be met and is withdrawn. The reference sets are replaced on the structural evidence
+recorded in `test/structural-comparison.md`.
+
+The rest of this record stands, and the reasoning about how the difference enters a binding
+energy is unchanged: the extra proton is present in the complex and in the ligand and
+absent from the receptor, so it cancels in complex minus receptor minus ligand. The same
+form of cancellation holds for the straight test, where the current run carries two
+hydrogens fewer than 2020 in the complex and in the receptor and the same number in the
+ligand.
+
+Whether the protonation of HIS P 12 enters the restricted optimisation of a nearby
+substitution has not been measured. It is recorded as an open item rather than assumed
+either way.
