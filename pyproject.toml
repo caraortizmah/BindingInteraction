@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "BindingInteraction"
+version = "2.1.0"
+description = "MHCBI: binding interaction energies of MHC-peptide complexes"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Carlos Andres Ortiz-Mahecha", email = "caraortizmah@unal.edu.co" }]
+keywords = ["MHC", "peptide", "binding energy", "semiempirical", "FMO"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Chemistry",
+]
+
+# The Python modules use the standard library alone. The pipeline's own
+# requirements are the five external programs, which pip does not install;
+# see docs/adr/0013-the-installation-layout.md.
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/caraortizmah/BindingInteraction"
+
+[project.scripts]
+mhcbi = "BindingInteraction.mhcbi:main"
+
+[tool.setuptools]
+packages = ["BindingInteraction"]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
