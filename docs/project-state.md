@@ -63,6 +63,38 @@ The calculation of peptide-MHC binding energy by semi-empirical quantum mechanic
 scientific meaning. Tooling, packaging and security work serve that and must not dilute it.
 Audited at every checkpoint.
 
+### The two-step optimisation of stage 1
+
+Stage 1 optimises a crystal structure in two steps, and the order is the method, not an
+implementation detail. The published work describes this strategy and cites the original
+methodology.
+
+**Step one optimises the hydrogens against the crystallographic heavy atoms.** A crystal
+structure gives reliable positions for the heavy atoms and no positions at all for the
+hydrogens, which are added by the preceding step. In a biomolecule the hydrogens are about
+half of all atoms, so this step places half the structure while the other half, the
+experimentally determined half, is held fixed as the reference. It runs in implicit water,
+`EPS=78.4` with `NSPA=122`, because the protonation and the hydrogen bonding that the
+hydrogens form are what the solvent most affects.
+
+**Step two re-optimises every atom, restrained to the result of step one.** The restraint
+is `GEO_REF="SELF"`, and it keeps the structure near the geometry that step one produced.
+The heavy atoms now relax using the already-optimised hydrogens as their reference, which
+is like the reverse of step one, except that this step optimises every atom and not only
+the heavy ones. Because half the structure is already consistent and the restraint
+penalises movement away from it, the optimisation is smooth and local rather than a search
+from a distant starting point. This step runs in gas phase.
+
+The effect is visible in the cost. The two steps optimise the same number of atoms, yet
+step two costs less than half as much per cycle, because it carries no solvation surface.
+In the short test, 17 cycles at 8.6 seconds against 131 cycles at 3.7.
+
+This two-step pattern is a general way of cleaning crystal structures, not something
+specific to this pipeline, and it is the reason the stage produces a usable geometry without
+a long unconstrained optimisation. Whether structure prediction changes the picture, by
+supplying hydrogens and heavy atoms together, is an open question of the Future section and
+not a reason to change the method now.
+
 ## Decisions
 
 ### Core and validation
@@ -197,6 +229,11 @@ The numbers are stable identifiers. Open:
   retire the last Python 2.7 dependency. A scientific change, not a technical one
 - Whether machine-learned affinity and semi-empirical binding energy should be compared,
   and what that comparison would mean
+
+### Documentation
+
+- Add the reference for the two-step optimisation of stage 1. The published work cites the
+  original methodology; the citation is not recorded here yet
 
 ### Engineering
 
