@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "BindingInteraction"
-version = "2.1.0"
+dynamic = ["version"]
 description = "MHCBI: binding interaction energies of MHC-peptide complexes"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "Carlos Andres Ortiz-Mahecha", email = "caraortizmah@unal.edu.co" }]
@@ -36,6 +36,10 @@ mhcbi = "BindingInteraction.mhcbi:main"
 
 [tool.setuptools]
 packages = ["BindingInteraction"]
+
+# The version is written once, in BindingInteraction/__init__.py (ADR 0005).
+[tool.setuptools.dynamic]
+version = { attr = "BindingInteraction.__version__" }
 
 [tool.pytest.ini_options]
 testpaths = ["test"]
