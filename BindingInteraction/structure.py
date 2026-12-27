@@ -1,8 +1,9 @@
 """The coordinate file formats the MHCBI pipeline reads and writes.
 
-Groundwork for the Python rewrite. Nothing in the pipeline calls this module yet; the
-shell scripts still do this work. It is released in 2.2.0. See
-docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md.
+Stage 1 of the pipeline runs this file to convert the optimised archive to PDB: see
+source/part3.sh. organizer.sh copies it into each project, so it imports nothing from the
+package. validate.py reads structures through it. The other shell scripts still do their own
+conversions; Python takes them over one at a time (ADR 0013).
 
 Three forms carry the same atoms, and the shell scripts tell them apart by counting
 whitespace fields. That is ambiguous: an archive coordinate line and a converted PDB line
@@ -224,9 +225,9 @@ def write_mopac(
 
 
 def arc_to_pdb(source: Path | str, target: Path | str | None = None) -> Path:
-    """The conversion that source/arc_to_pdb.sh does, byte for byte.
+    """The conversion that source/arc_to_pdb.sh did until 2.1.0, byte for byte.
 
-    The legacy line is built by awk from the whitespace fields of the archive and writes a
+    The legacy line was built by awk from the whitespace fields of the archive and writes a
     fixed occupancy of 1.00 and a fixed charge of 0.00, because an archive carries neither.
     This reproduces it exactly. Reading a file that does carry charges keeps them; see
     write_pdb.
@@ -250,13 +251,13 @@ def arc_to_pdb(source: Path | str, target: Path | str | None = None) -> Path:
 
 
 def _main(argv: list[str] | None = None) -> int:
-    """The command line of source/arc_to_pdb.sh: one archive file, appended as PDB."""
+    """The command line that source/arc_to_pdb.sh had: one archive file, appended as PDB."""
     import sys
 
     arguments = sys.argv[1:] if argv is None else argv
     if len(arguments) != 1:
         print("It lacks one argument to execute this script")
-        print("For instance: python3 -m BindingInteraction.structure arc file")
+        print("For instance: python3 structure.py file.arc")
         return 1
     print(f"Executing arc_to_pdb over {arguments[0]}")
     arc_to_pdb(arguments[0])

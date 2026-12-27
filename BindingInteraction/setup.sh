@@ -39,7 +39,7 @@ do
       echo "  9. UCSF Chimera"
       echo " 10. PROPKA 3.1"
       echo " 11. GAMESS - General Atomic and Molecular Electronic Structure System (optional)"
-      echo " 12. python 2.7 or higher"
+      echo " 12. python 3.11 or higher"
       echo " 13. Facio - GUI program for fragmenting molecules for FMO method (optional)"
       echo ""
       echo "****MHCBI says****"

@@ -50,6 +50,8 @@ if [ "$pipeline_path" != "$PWD" ]; then
 	cp $git/BindingInteraction/uninstall.sh .
 	chmod +x *.sh
 	cp -r $git/source .
+	mkdir -p BindingInteraction
+	cp $git/BindingInteraction/structure.py BindingInteraction/
   cp -r $git/misc .
 	cp -r $git/test .
 	#cp source/pre-run.sh .

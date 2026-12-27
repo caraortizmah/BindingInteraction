@@ -36,11 +36,11 @@ cd ..
 #Optimizing all molecule restrictively * sixth step
 
 mkdir -p 6th_step
-cp -p $arg/source/arc_to_pdb.sh 6th_step/
+cp -p $arg/source/structure.py 6th_step/
 cp -p $arg/source/del_waters.sh 6th_step/
 cp -p 5th_step/input_Optall.arc 6th_step/org_coord.arc
 cd 6th_step/
-./arc_to_pdb.sh org_coord.arc
+python3 structure.py org_coord.arc
 ./del_waters.sh org_coord.pdb org_coord.arc $name_f
 cd ../../
 

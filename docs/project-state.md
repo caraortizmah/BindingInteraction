@@ -1,8 +1,7 @@
 # MHCBI project state
 
 Date: 2026-12-27
-Checkpoint: 2.1.0 released and tagged `v2.1.0`. The pipeline runs again on current
-software. The records of 2026-12-26 were audited on 2026-12-27. This file holds the
+Checkpoint: 2.1.0 is released and tagged `v2.1.0`. 2.2.0 is in progress. This file holds the
 decisions in force and the Part I steps.
 
 ## How to resume
@@ -23,14 +22,14 @@ what it discharged is in `docs/archive/project-state-2.1.0.md`, with the evidenc
 **2.2.0 is the work below.** It is additive: the shell pipeline keeps working throughout.
 Done: `mhcbi` installs and configures, projects are created in the results directory, the test
 harness can fail, the reference sets are structures of the current pipeline, and the unused
-files are deleted. Open: a Python module called by the pipeline, step 4, and the checkpoint,
-step 9a. Steps 5 and 7 are moved to later releases. Python replacing the shell is 3.0.0, because it breaks the commands the
-publications describe (ADR 0012, D34).
+files are deleted. Stage 1 calls its first Python module. Open: the checkpoint,
+step 9a. Steps 5 and 7 are moved to later releases. Python replacing the shell is 3.0.0,
+because it breaks the commands the publications describe (ADR 0012, D34).
 
 The facts the remaining work is sized against, measured at 2.0.0: 57 scripts
 in `source/`, of which 24 transform text only; 358 unquoted expansions and 29 shellcheck
 errors; one script that does not parse; 18 code files unreachable from the real entry
-points, of which the unused ones have since been removed (ADR 0006). The full measurement is in `docs/archive/project-state-2.1.0.md`.
+points. That script and the unused files have since been removed (ADR 0006). The full measurement is in `docs/archive/project-state-2.1.0.md`.
 
 ## Target
 
@@ -105,7 +104,7 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 | D7 | One `mhcbi` command with subcommands replaces the eight install and configuration scripts | 0002 |
 | D8 | The installer writes the existing `paths.out` and `pro_paths.out` unchanged, so nothing downstream changes | 0002 |
 | D9 | One Python module owns the structure file format; one script converted in this phase as proof | 0002 |
-| D10 | The repository's own Python modules are dead and are removed | 0006 |
+| D10 | The four old Python modules, which nothing called, are removed. `__init__.py` is kept, because the Python package needs it | 0006 |
 
 ### Policy
 
@@ -116,7 +115,7 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 | D14 | The requirement checker is named `mhcbi check` | 0002 |
 | D18 | A Dockerfile in the repository, built locally, not distributed. The host needs only Docker, git and disk space | 0007 |
 | D19 | Stage 4, GAMESS and FMO, is out of scope for 2.1.0. The code is preserved unchanged | - |
-| D20 | The eight unreachable Bash scripts are tools invoked by hand. They are kept and documented. The broken and unreachable files are deleted only after 2.1.0 proves the pipeline runs without them | 0006 |
+| D20 | Ten scripts that the pipeline does not call are tools invoked by hand. They are kept, and documented in `docs/developers.md`. The unused files were deleted after 2.1.0 proved that the pipeline runs without them | 0006 |
 | D24 | Facio is an engineering tool, not part of the science. It is replaceable and places no constraint on the design | - |
 | D26 | The licence becomes AGPL-3.0, or any later version (`AGPL-3.0-or-later`). Third-party components are recorded in `THIRD-PARTY` and are not covered by it | 0008 |
 | D27 | The Tcl file `dowser_beta.tcl`, and `dowser.tcl` until it was removed (D30), come from the VMD Dowser plugin, under the University of Illinois Open Source License. The Dowser program is separate and is cited; no licence statement accompanies it. Replacing it is a later goal | 0008 |
@@ -141,8 +140,8 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 
 ## Plan
 
-The Part I steps. Every step stays in this list, and a ticked one is finished. Steps 4 and 9a
-close 2.2.0. Steps 5 and 7 are moved to later releases.
+The Part I steps. Every step stays in this list, and a ticked one is finished. Step 9a closes
+2.2.0. Steps 5 and 7 are moved to later releases.
 
 - [x] 1. `mhcbi` installer in Python 3, to the layout of ADR 0013: does not modify the
       clone, repeatable, writes the existing `paths.out` and `pro_paths.out` unchanged, and
@@ -157,9 +156,10 @@ close 2.2.0. Steps 5 and 7 are moved to later releases.
 - [x] 3. Offline tests: `BindingInteraction/validate.py` and `test/test_structural.py`.
       Heavy atoms and residues conserved, complex = receptor + ligand, the substitution
       applied where the mutation list names it, and the three coordinate forms
-- [ ] 4. `structure.py` plus one converted script. The module handles the 9, 12 and 13 field
+- [x] 4. `structure.py` plus one converted script. The module handles the 9, 12 and 13 field
       forms, the `PROT` segment identifier (D22) and the partial charges (D21), and
-      `validate.py` reads through it. No script of the pipeline calls it yet
+      `validate.py` reads through it. Done: `part3.sh` runs it in place of `arc_to_pdb.sh`,
+      with an identical file
 - [ ] 5. Quoting and `set -u` across the remaining Bash; validation lives in Python. **Not in
       2.2.0, to be discussed again**: Python will replace many of these scripts, and the work
       done on them would be removed again
@@ -174,7 +174,8 @@ close 2.2.0. Steps 5 and 7 are moved to later releases.
       `source/dowser.tcl` and the lines that copied it (D30), `config_path` and
       `requirements.txt`. `configure` and `Makefile` stay for now.
       The commented code of `source/dowser_beta.tcl` is removed. The tools run by hand are
-      listed in `docs/developers.md`
+      listed in `docs/developers.md`. Confirmed on 2026-12-28 with a real short test in the
+      container: 19 jobs passed, 0 failed, and the composition matches the reference set
 - [ ] 9a. Checkpoint: focus audit, documentation, project state
 - [x] 10. Say which release the old documentation describes: one line at the top of
       `docs/Manual_MHCBI.txt`, `docs/Manual_MHCBI.html`, `docs/Install_documentation.txt`,
@@ -220,6 +221,9 @@ Closed:
 
 ### First for the next release
 
+- Audit the Python code and its tests by concept: one module for each kind of work, such as the
+  conversion of formats, and one test file for each kind of behaviour, instead of one program
+  or one test for each script
 - `mhcbi run --name project` runs a project from any folder, and `mhcbi test --name test` runs
   the test under a name and in a directory of the user's choice. Today a project is started by
   hand from its folder, and the test always works in one place

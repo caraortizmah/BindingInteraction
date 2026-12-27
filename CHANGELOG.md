@@ -9,8 +9,8 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
 ## [Unreleased]
 
 Work towards 2.2.0. Done: the installer and the results directory, the test-harness defects,
-the new reference sets, and the deletion of the unused files. Open: a Python module called by
-the pipeline. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
+the new reference sets, the deletion of the unused files, and a Python module called by the
+pipeline. Open: the checkpoint. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Added
 
@@ -54,6 +54,10 @@ the pipeline. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Changed
 
+- **Stage 1 runs its first Python**: `part3.sh` converts the optimised archive to PDB with
+  `BindingInteraction/structure.py`, in place of `source/arc_to_pdb.sh`, which is removed. The
+  file it writes is identical, compared on both real runs and on the archive of 2020.
+  `python3` is now needed where the pipeline runs
 - **The reference structures of `test/si_short` and `test/si_straight` are those of the current
   pipeline**, 9 PDB files in each folder. The 2020 files are in the tags `v2.0.0` and `v2.1.0`.
   P06 of the short set now holds the residue that the mutation list names. The GAMESS input

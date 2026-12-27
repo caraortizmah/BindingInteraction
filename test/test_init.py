@@ -59,3 +59,12 @@ def test_clean_puts_back_the_scripts_that_an_older_init_moved(clone):
         (clone / "BindingInteraction" / name).rename(clone / name)
     run(clone, "clean.sh")
     assert contents(clone) == before
+
+
+def test_an_installation_elsewhere_has_the_python_that_stage_1_runs(clone, tmp_path):
+    for name in ("README.md", "BindingInteraction/structure.py"):
+        shutil.copy2(ROOT / name, clone / name)
+    for name in ("source", "misc"):
+        (clone / name).mkdir()
+    run(clone, "init.sh", f"n\n{tmp_path / 'elsewhere'}\n")
+    assert (tmp_path / "elsewhere" / "MHCBI" / "BindingInteraction" / "structure.py").is_file()

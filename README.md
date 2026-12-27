@@ -20,8 +20,8 @@ MHC class I and class II, and to other non-covalent receptor-ligand systems.
 **Status:** 2.1.0. The pipeline runs again on current software, five years after the stack
 it was written against went out of reach. The commands are unchanged from 2.0.0; the
 environment is rebuilt and the structures it produces are verified against the 2020
-reference. The move from shell to Python is under way and has not changed anything yet. See
-the [CHANGELOG](CHANGELOG.md),
+reference. The move from shell to Python is under way: stage 1 does one conversion in Python,
+with the same result. See the [CHANGELOG](CHANGELOG.md),
 [test/structural-comparison.md](test/structural-comparison.md) and
 [docs/adr/](docs/adr/).
 
@@ -181,7 +181,7 @@ Versions as pinned in the Docker image and verified in 2.1.0.
   PROPKA 3.1 did not; see
   [ADR 0010](docs/adr/0010-propka-version-and-the-protonation-of-his-p-12.md)
 
-* Python 3.11 or later, for the `mhcbi` command
+* Python 3.11 or later, for stage 1 and for the `mhcbi` command
 
     Optional, for stage 4, which is out of scope in this release
 
@@ -201,7 +201,7 @@ pipeline are recorded in [`THIRD-PARTY`](THIRD-PARTY).
 ## Licence
 
 AGPL-3.0-or-later. Components distributed with the pipeline that are not its own work, such as the
-VMD Dowser plugin files and the DFTB3 3OB parameter set, are listed in
+VMD Dowser plugin file and the DFTB3 3OB parameter set, are listed in
 [`THIRD-PARTY`](THIRD-PARTY) and are not covered by that licence.
 
 ## Referring to and citing the `MHCBI` pipeline
