@@ -4,6 +4,9 @@ Status: accepted
 Date: 2026-12-26
 Revised: 2026-12-27. The configuration file is `~/.config/mhcbi.json`. Paths under the home
 directory are written with `~`. Until this date the code wrote one file for each project.
+The copies of the scripts stay until 3.0.0, not only until the layout changes: they are
+0.65 MB, and removing them means rewriting 38 copy lines in 17 scripts, 41 in `organizer.sh`
+and every call between them, in scripts that Python will replace.
 
 Closes open question 24. Extends ADR 0002, which chose Python for tooling and kept Bash for
 the science scripts, and ADR 0007, which put the chemistry programs in a locally built

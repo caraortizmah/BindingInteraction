@@ -177,12 +177,11 @@ expansions cannot be changed safely without something that proves the output is 
       and `docs/README.md`. Seven files, not four: the Requirements pair names PROPKA 3.1
       and a MOPAC build with CUDA libraries, and `docs/README.md` sends readers there
       first
-- [ ] 11. The working directory holds data only, as ADR 0013 requires. A run copies 67 of
-      the pipeline's own scripts 150 times into 16 directories, duplicates one dowser
-      folder, and copied 76.7 MB of DFTB3 parameters for a method out of scope, against 12
-      to 48 MB of results. The parameter set is already conditional on GAMESS (D43); this
-      step ends the copying of the scripts and adds the second mount, so that
-      results land in the results directory instead of being moved there afterwards.
+- [ ] 11. The results directory, as ADR 0013 requires. Done: every route copies the DFTB3
+      parameters, 76.7 MB against 12 to 48 MB of results, only when GAMESS is configured
+      (D43). Open: the second mount, so that results land in the results directory instead of
+      being moved there afterwards. The copies of the pipeline's own scripts, 0.65 MB, stay
+      until 3.0.0, when Python replaces those scripts.
       `docker/README.md` is updated in the same step. The names of the directories
       are defaults and not a rule: `docker run` is to state them in `MHCBI_WORK` and
       `MHCBI_RESULTS`, and `mhcbi` to take its defaults from there. Today the default in

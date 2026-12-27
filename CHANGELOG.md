@@ -86,7 +86,9 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 - **A project without GAMESS no longer carries the DFTB3 parameters.** `mhcbi configure`
   copied `misc/` into every project, 76.7 MB in 226 files, which only the FMO stage in
   GAMESS reads. The copy is now made when GAMESS is configured and skipped when it is not.
-  Configuring GAMESS later copies it, because `configure` is repeatable
+  Configuring GAMESS later copies it, because `configure` is repeatable. `conf.sh` and
+  `test/test_mhcbi.sh` follow the same rule, so the folder of a short test starts with 1 MB
+  instead of 79 MB
 - **The archive evidence carries two optimisation marks, not one.**
   `test/mopac2016/1BX2_P11_2A.arc` marks 79 of its 6225 atoms `+1`, the atoms selected by
   the `OPT(...)` keyword line, and the remaining 6146 `+0`. Three documents stated that
