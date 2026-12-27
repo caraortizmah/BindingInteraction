@@ -1,4 +1,0 @@
-PREFIX = /home/user
-BI = /home/user/BindingInteraction
-SCRATCH = /home/user/BindingInteraction/scratch
-PYTHON = /home/user/anaconda3/bin/python
