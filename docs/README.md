@@ -2,7 +2,7 @@
 
 The three sections below describe MHCBI 2.0.0 and the software environment of 2020.
 For the current environment and the supported way to install it, see the repository
-README and `docker/README.md`.
+README and `docker/README.md`. To change the code, see [`developers.md`](developers.md).
 
 `MHCBI documentation` is divided into three sections, each one having .txt and .html format. The three sections are:
 

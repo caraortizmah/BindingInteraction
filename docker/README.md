@@ -9,9 +9,9 @@ forbid redistribution. See `docs/adr/0007-docker-for-the-chemistry-software.md` 
 
 The image is an installed system: the five external programs and nothing else. It holds no
 pipeline scripts and no project data. The pipeline is cloned and configured **inside a
-container**, in the work directory, which is a directory of the host made visible at the
-same absolute path inside. That is what keeps the results when the container is closed or
-removed, and it is why `setup.sh` can store absolute paths that mean the same thing on both
+container**, in the work directory. The work directory and the results directory belong to
+the host and are made visible at the same absolute paths inside. That is what keeps the
+results when the container is closed or removed, and it is why `setup.sh` can store absolute paths that mean the same thing on both
 sides.
 
 Installing the pipeline inside the container, rather than on the host, is strongly
@@ -25,7 +25,7 @@ flowchart TB
         direction LR
         DL["~/mhcbi-docker<br/>VMD and Chimera,<br/>downloaded by hand"]
         REPO["A clone of this repository<br/>holding docker/Dockerfile"]
-        WORK["~/mhcbi-work<br/>the work directory"]
+        WORK["~/mhcbi-work<br/>the work directory<br/>~/mhcbi-results<br/>the results directory"]
     end
     DL --> BUILD["docker build<br/>reads the Dockerfile and fetches<br/>MOPAC, Dowser, Open Babel and PROPKA"]
     REPO --> BUILD
@@ -43,10 +43,10 @@ flowchart TB
         CL["git clone the repository<br/>into the work directory"]
         IN["./init.sh"]
         SU["./setup.sh<br/>the paths it asks for are<br/>the programs of the image"]
-        PRU["./pre-run.sh<br/>the project and its PDB structure"]
+        PRU["mhcbi configure, or ./pre-run.sh<br/>the project and its PDB structure"]
         CL --> IN --> SU --> PRU
     end
-    CT --> OUT["Results are written in the work directory.<br/>It lives on the host, so it survives<br/>closing or removing the container"]
+    CT --> OUT["Projects are written in the results directory,<br/>tests in the work directory. Both live on the host,<br/>so they survive closing or removing the container"]
 ```
 
 ## First: check that Docker is installed and working

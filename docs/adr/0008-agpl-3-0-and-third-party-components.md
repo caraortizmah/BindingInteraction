@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-24
 Revised: 2026-12-24. The image is built locally and not distributed. The Tcl files come from the VMD Dowser plugin, not from the Dowser program
 Revised: 2026-12-27. The licence is AGPL-3.0 or any later version, `AGPL-3.0-or-later`. The record did not say whether later versions apply
+Revised: 2026-12-27. `source/dowser.tcl` is removed. Only `source/dowser_beta.tcl` stays
 
 ## Context
 
