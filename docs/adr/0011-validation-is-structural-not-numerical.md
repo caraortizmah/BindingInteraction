@@ -2,6 +2,8 @@
 
 Status: accepted
 Date: 2026-12-26
+Revised: 2026-12-27. The reference sets are replaced, as the consequences below foresee. The
+2020 structures are in the tag `v2.1.0`.
 
 Supersedes the numerical part of ADR 0001.
 

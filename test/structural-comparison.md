@@ -1,7 +1,7 @@
 # The 2026 pipeline against the 2020 reference sets
 
-Why the reference sets `si_short` and `si_straight` can be replaced by structures from the
-current pipeline.
+Why the reference sets `si_short` and `si_straight` were replaced by structures from the
+current pipeline, on 2026-12-27. Here "2020 set" means the PDB files of the tag `v2.1.0`.
 
 The test asks one question: does the pipeline still build the molecules the way the manual
 says? Waters placed, substitutions applied at the residues the list names, hydrogens added,
@@ -26,8 +26,9 @@ The hydrogens differ because PROPKA 3.5.1 assigns a protonation state that PROPK
 not, for groups whose predicted pKa lies near the working pH. See
 `docs/adr/0010-propka-version-and-the-protonation-of-his-p-12.md`.
 
-The P06 variant of the short test differs in its heavy atoms. It is set aside until the
-reference set is replaced.
+The P06 variant of the short test differs in its heavy atoms. The 2020 file held a
+lysine at residue 16 of the peptide, from an older mutation list; the current list names
+aspartic acid, and the 2026 structure holds it.
 
 ## What was not compared
 

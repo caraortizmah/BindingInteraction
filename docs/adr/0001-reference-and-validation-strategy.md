@@ -4,6 +4,8 @@ Status: accepted
 Date: 2026-12-24
 Revised: 2026-12-26. The requirement of a measured numerical tolerance is superseded by
 ADR 0011. The structural criteria below stand.
+Revised: 2026-12-27. `test/si_short` and `test/si_straight` hold structures of the current
+pipeline. Until `v2.1.0` they held those of 2020.
 
 ## Context
 

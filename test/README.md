@@ -53,24 +53,22 @@ The test is started from `./setup.sh`, option 2. It works in `~/mhcbi-test`, wit
 
 If a folder has results from a previous test, the script asks before deleting them.
 
-## The reference sets and the current structures
+## The reference sets
 
-`si_short` and `si_straight` hold the structures produced in 2020, under the software of
-that time. They remain here as the historical reference.
-
-They are no longer the expectation a run is judged against. `structural-comparison.md`
-records what the 2026 pipeline builds, how it compares with these sets, and why the
-comparison is made on composition rather than on energies. The sets are replaced by
-structures from the current pipeline in 2.2.0. See
+The PDB files of `si_short` and `si_straight` are the structures that the current pipeline
+builds, from the runs of December 2026. A run is compared with them on composition, not on
+energies. The structures of 2020, which they replace, are in the tag `v2.1.0`, and
+`structural-comparison.md` records how the two compare. See
 `../docs/adr/0011-validation-is-structural-not-numerical.md`.
 
 ## Additional files
 
 The test folder contains two folders named as `si_short` and `si_straight`.
-Each folder contains the PDB structures of the 2020 runs (as `MOPAC outputs`), obtained during the third stage end (calculations folder) using MOPAC.
+Each folder contains 9 PDB structures (`MOPAC outputs`) from the end of the third stage: the complex (`C_`), the receptor (`R_`) and the ligand (`L_`) of three variants.
 
 Additionally, these folders have FMO GAMESS input obtained using GUI Facio in default conditions for fragmenting PDB structures (`MOPAC outputs`).
 Only for testing the `MHCBI pipeline` those GAMESS input files are contained inside the `test` folder for calculating binding energies (BE) using FMO in GAMESS.
 
-The amount of PDB structures in these folders are equal to the amount of GAMESS input files ready for calculating BE using DFTB3 under FMO framework.
+**The GAMESS input files (`.inp`) are older than the PDB structures beside them.** They were made from the structures of 2020, because the current runs produce no `.inp`. A `.inp` and a `.pdb` with the same name do not describe the same geometry, and in P06 of `si_short` they do not hold the same residue: the `.inp` was made with a lysine at position 16, and the `.pdb` holds an aspartic acid.
+
 For running your own `projects` you need GUI Facio for converting a PDB structure into an FMO GAMESS input file.

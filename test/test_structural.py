@@ -11,6 +11,7 @@ They attach to the files the pipeline produces, not to the scripts that produce 
 they survive the replacement of those scripts by Python.
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -40,38 +41,29 @@ def test_the_archive_evidence_holds_the_three_coordinate_forms():
     assert not failures(findings), describe(findings)
 
 
-@pytest.mark.parametrize(
-    "reference, source",
-    [("si_straight", "3oxsstraight.pdb")],
-)
-def test_the_straight_reference_set_is_internally_consistent(reference, source):
+SETS = [("si_short", "1bx2shortened.pdb"), ("si_straight", "3oxsstraight.pdb")]
+
+
+@pytest.mark.parametrize("reference, source", SETS)
+def test_the_reference_sets_are_internally_consistent(reference, source):
     """complex = receptor + ligand exactly, every heavy atom and residue of the input is
     conserved, and each variant carries the residue the mutation list names."""
     findings = validate.check_run(HERE / reference, HERE / source, MUTATIONS)
     assert not failures(findings), describe(findings)
 
 
-def test_the_short_reference_set_is_internally_consistent_apart_from_p06():
-    """The short set passes every check except the substitution of P06, which is pinned
-    by the test below."""
-    findings = validate.check_run(HERE / "si_short", HERE / "1bx2shortened.pdb", MUTATIONS)
-    unexpected = [f for f in failures(findings) if "P06" not in f.name]
-    assert not unexpected, describe(findings)
-
-
-def test_the_short_p06_reference_predates_the_mutation_list():
-    """A record of a known difference, not an expectation of correctness.
-
-    listm.log names Asp at residue 16 of chain P. test/si_short holds LYS there, from an
-    earlier list in which P0n substituted lysine at residue 10+n. test/si_straight agrees
-    with the current list. This test fails when the short reference set is replaced, which
-    is when it should be deleted.
-    """
-    findings = validate.check_run(HERE / "si_short", HERE / "1bx2shortened.pdb", MUTATIONS)
+def test_a_substitution_that_the_list_does_not_name_is_reported(tmp_path):
+    """The 2020 short set held LYS where the list names ASP. The check found it, and has to
+    keep finding such a difference now that the set is replaced."""
+    other = tmp_path / "listm.log"
+    text = MUTATIONS.read_text()
+    assert len(re.findall(r"(?mi)^ *P06 +asp ", text)) == 1, "the list changed"
+    other.write_text(re.sub(r"(?mi)^( *P06 +)asp ", r"\1lys ", text))
+    findings = validate.check_run(HERE / "si_short", HERE / "1bx2shortened.pdb", other)
     named = [f for f in failures(findings) if f.name.startswith("substitution applied, P06")]
     assert len(named) == 1, describe(findings)
-    assert "the list names ASP" in named[0].detail
-    assert "the structure holds LYS" in named[0].detail
+    assert "the list names LYS" in named[0].detail
+    assert "the structure holds ASP" in named[0].detail
 
 
 @pytest.mark.parametrize("reference", ["si_short", "si_straight"])
