@@ -62,12 +62,12 @@ else
   echo "***No additional operations were needed..."
   rm -f MHCBI_uninstalled.readme
   cd BindingInteraction/
-  mv -f setup.sh ../
-  mv -f paths.sh ../
-  mv -f pro_paths.sh ../
-  mv -f conf.sh ../
-  mv -f pre-run.sh ../
-  mv -f uninstall.sh ../
+  cp -f setup.sh ../
+  cp -f paths.sh ../
+  cp -f pro_paths.sh ../
+  cp -f conf.sh ../
+  cp -f pre-run.sh ../
+  cp -f uninstall.sh ../
   cd ../
   chmod +x *.sh
   #cp source/pre-run.sh .

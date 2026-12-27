@@ -121,11 +121,16 @@ clone. Install it as [`test/README.md`](test/README.md) explains, then:
 The project is created in the results directory, `~/mhcbi-results` by default, or the one
 given with `--results`. The program paths are recorded, so the next project does not ask for
 them. An existing project is not touched, unless `--update` is given: it renews the scripts
-and paths and keeps the substitution list and the results. To run the project:
+and paths and keeps the substitution list and the results.
+
+A new project starts with an example list of substitutions. Write yours in
+`mutations/listm.log`, then run the project from its folder:
 
     $ cd ~/mhcbi-results/structure
-    $ cp source/run.sh .
-    $ ./run.sh
+    $ bash source/run_mhcbi.sh
+
+This runs everything with no questions. `bash source/run.sh` opens the menu, which also runs
+the stages one by one. `mhcbi configure` prints these commands when it ends.
 
 ## Notepadding
 

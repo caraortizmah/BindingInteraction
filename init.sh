@@ -26,8 +26,8 @@ echo "|||   https://github.com/caraortizmah/BindingInteraction   |||"
 echo "|||                                                        |||"
 echo "**************************************************************"
 
-mv BindingInteraction/install.sh .
-mv BindingInteraction/clean.sh .
+cp BindingInteraction/install.sh .
+cp BindingInteraction/clean.sh .
 chmod +rx *.sh
 echo "****** MHCBI says: ******"
 echo "  Starting pipeline "

@@ -11,14 +11,16 @@ rm -f paths.log
 rm -f *.out
 rm -rf workdir_test
 cd ../BindingInteraction/
-[ -f ../clean.sh ] && mv ../clean.sh .
-[ -f ../conf.sh ] && mv ../conf.sh .
-[ -f ../paths.sh ] && mv ../paths.sh .
-[ -f ../pro_paths.sh ] && mv ../pro_paths.sh .
-[ -f ../setup.sh ] && mv ../setup.sh .
-[ -f ../install.sh ] && mv ../install.sh .
-[ -f ../pre-run.sh ] && mv ../pre-run.sh .
-chmod -x *.sh
+# init.sh copies these scripts to the root. Older versions moved them: then it is moved back.
+for script in clean.sh conf.sh paths.sh pro_paths.sh setup.sh install.sh pre-run.sh uninstall.sh
+do
+  if [ -f $script ]; then
+    rm -f ../$script
+  elif [ -f ../$script ]; then
+    mv ../$script .
+    chmod -x $script
+  fi
+done
 
 echo "****** MHCBI says: ******"
 echo "  The pipeline has been cleaned"
