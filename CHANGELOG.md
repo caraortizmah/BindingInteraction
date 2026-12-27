@@ -50,8 +50,12 @@ files, and the removal of the unreachable virtual-machine link from the README. 
   structures
 - **The Open Babel 2 branches are removed** from `source/dowser_loops_script.sh` and
   `source/script_dow_to_mopac.sh`. They were untested, and Open Babel 3 is required
-- The e-mail addresses are removed from 71 files and from `pyproject.toml`, and
-  paths with a user name are removed. The author's name stays
+- The e-mail addresses are removed from 71 files, and paths with a user name are removed.
+  The author's name stays
+- **`./init.sh` does not modify the clone.** It copies eight scripts to the root instead of
+  moving them, and git ignores the copies, so `git pull` and `pytest` work where it ran.
+  `./clean.sh` removes the copies. After `git pull`, run `./init.sh` again to renew them
+- `mhcbi configure` ends with the commands that run the project
 - **The pipeline test works outside the installation**, in `~/mhcbi-test` or in the directory
   given in `MHCBI_TEST`. It worked in `test/workdir_test` and left files beside the scripts.
   `test/test_pipeline_test.py` checks where it writes and that results are deleted only after

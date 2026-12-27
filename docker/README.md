@@ -253,7 +253,7 @@ Inside the container:
 
 Then install the Python and run its checks with the container commands of [`test/README.md`](../test/README.md).
 
-The clone and the Python environment are in the work directory, so they remain when the container is closed or removed. Keep this clone for the Python checks and for reading the code. To install the pipeline with `./init.sh`, use another clone: `init.sh` moves files inside the clone, and `git pull` can then fail.
+The clone and the Python environment are in the work directory, so they remain when the container is closed or removed. The same clone serves for the Python checks and for `./init.sh`, which copies its scripts to the root of the clone.
 
 ### Every time after that: open the existing container
 
@@ -269,7 +269,7 @@ Inside the container, get the latest version and run the checks:
     source ~/.venvs/mhcbi/bin/activate
     pytest
 
-`git pull` is enough for changes in the code. Repeat the installation only if `pyproject.toml` changed, or if the clone or the environment was deleted.
+`git pull` is enough for changes in the code. Repeat the installation only if `pyproject.toml` changed, or if the clone or the environment was deleted. If you use `./setup.sh` or `./pre-run.sh`, run `./init.sh` again after `git pull`, because their copies in the root are not updated by it.
 
 To finish, type `exit` and turn Docker off as described under "Security" below.
 

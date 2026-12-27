@@ -303,7 +303,10 @@ def configure(args: argparse.Namespace) -> int:
     print(f"Project ready: {project}")
     print("  paths.out and pro_paths.out written")
     print(f"  configuration recorded in {shorten(config_path())}")
-    print("  run the pipeline from there")
+    print("\nNext, write your substitutions in mutations/listm.log. Then run the project:")
+    print(f"  cd {shorten(project)}")
+    print("  bash source/run_mhcbi.sh    (everything, with no questions)")
+    print("  bash source/run.sh          (menu, also step by step)")
     return 0
 
 

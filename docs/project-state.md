@@ -215,10 +215,9 @@ Closed:
 
 ### First for the next release
 
-- `./init.sh` leaves the clone unchanged. It is the way to install the pipeline inside the
-  container, but `init.sh` and `install.sh` move eight tracked files with `mv`, so `git pull`
-  can fail afterwards and a second clone is needed. Copying them with `cp` is expected to be
-  enough. `clean.sh` is adjusted with it, and the warning in `docker/README.md` goes
+- `mhcbi run --name project` runs a project from any folder, and `mhcbi test --name test` runs
+  the test under a name and in a directory of the user's choice. Today a project is started by
+  hand from its folder, and the test always works in one place
 - `mhcbi` obtains the clone by itself after a plain `pip install`, as ADR 0013 describes. Until
   then it stops with a message that says what to do
 - Centralised logging and debugging. Today every script prints its own messages

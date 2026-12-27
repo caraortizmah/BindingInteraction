@@ -220,3 +220,12 @@ def test_the_configuration_does_not_show_the_home_directory(tmp_path, repository
     assert str(home) not in (home / ".config" / "mhcbi.json").read_text()
     project = configure(tmp_path, {}, name="second")
     assert f"1 :{inside['mopac']}\n" in (project / "pro_paths.out").read_text()
+
+
+def test_configure_ends_with_the_commands_that_run_the_project(tmp_path, repository, programs, capsys):
+    configure(tmp_path, programs)
+    printed = capsys.readouterr().out
+    assert "cd ~/mhcbi-results/project\n" in printed
+    for script in ("run_mhcbi.sh", "run.sh"):
+        assert f"bash source/{script} " in printed
+        assert (ROOT / "source" / script).is_file()
