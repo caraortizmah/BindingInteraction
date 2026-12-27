@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 SCRIPT = Path(__file__).resolve().parent / "test_mhcbi.sh"
+CONF = SCRIPT.parent.parent / "BindingInteraction" / "conf.sh"
 NAME = "1bx2shortened"
 
 
@@ -18,8 +19,8 @@ def installation(tmp_path):
     """The files test_mhcbi.sh reads, and stand-ins that calculate nothing."""
     root = tmp_path / "MHCBI"
     files = {
-        "pro_paths.log": "programs\n",
-        "conf.sh": "",
+        "pro_paths.log": "GAMESS path : no-gamess\n",
+        "conf.sh": CONF.read_text(),
         "misc/parameters": "",
         f"test/{NAME}.pdb": "structure\n",
         "test/listm_test-tmp": "substitutions\n",
@@ -59,7 +60,7 @@ def test_it_works_outside_the_installation(installation, tmp_path):
     assert tree(installation) == before, "the test wrote beside the scripts"
     assert (project / f"{NAME}.pdb").read_text() == "structure\n"
     assert (project / "mutations" / "listm.log").read_text() == "substitutions\n"
-    assert (project / "pro_paths.out").read_text() == "programs\n"
+    assert (project / "pro_paths.out").read_text() == "GAMESS path : no-gamess\n"
     assert (project / "fmo-calculations" / "fmo_molecules" / "C_noW.inp").is_file()
     assert (project / "paths.out").read_text().splitlines()[2:7] == [
         f"1 :{installation}", f"2 :{installation / 'test'}", f"3 :{NAME}.pdb",
@@ -84,3 +85,29 @@ def test_previous_results_are_deleted_only_after_a_yes(installation, tmp_path, a
     run_test(installation, tmp_path, f"y\n1\n{answer}\nn\n")
     assert result.exists() == kept
     assert other.exists()
+
+
+GAMESS = [("no-gamess", False), ("/opt/gamess/rungms", True)]
+
+
+@pytest.mark.parametrize("gamess, copied", GAMESS)
+def test_the_dftb3_parameters_follow_gamess_in_the_test(installation, tmp_path, gamess, copied):
+    """Only the FMO stage in GAMESS reads misc/, which is 76.7 MB (D43)."""
+    (installation / "pro_paths.log").write_text(f"GAMESS path : {gamess}\n")
+    run_test(installation, tmp_path, "y\n1\nn\n")
+    assert (tmp_path / "mhcbi-test" / NAME / "misc" / "parameters").exists() == copied
+
+
+@pytest.mark.parametrize("gamess, copied", GAMESS)
+def test_the_dftb3_parameters_follow_gamess_in_a_project(installation, tmp_path, gamess, copied):
+    """The same for a project set up with pre-run.sh, which runs conf.sh."""
+    (installation / "pro_paths.log").write_text(f"GAMESS path : {gamess}\n")
+    (installation / "paths.log").write_text(
+        f"PDB path : {installation / 'test'}\nPDB name : {NAME}.pdb\n"
+        f"Work path : {tmp_path}\nWork name : project\n"
+    )
+    (installation / "paths.sh").write_text("")
+    subprocess.run(["bash", "conf.sh"], cwd=installation, input="y\n", text=True,
+                   capture_output=True)
+    assert (tmp_path / "project" / "source" / "tester.sh").is_file()
+    assert (tmp_path / "project" / "misc" / "parameters").exists() == copied
