@@ -9,8 +9,8 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
 ## [Unreleased]
 
 Work towards 2.2.0. Done: the installer and the results directory, the test-harness defects
-and the new reference sets. Open: a Python module called by the pipeline and the unreachable
-files. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
+the new reference sets, and the deletion of the unused files. Open: a Python module called by
+the pipeline. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Added
 
@@ -42,6 +42,16 @@ files. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
   their field counts, the segment identifier and the partial charges. They need no external
   program and no third-party package. The suite runs against the committed data, and the
   module takes any run directory from the command line
+
+### Removed
+
+- **Files that nothing uses** (ADR 0006, Revision 1): `source/script_H_charges_aux.sh`,
+  `source/dowser.tcl`, `BindingInteraction/organizer-sh`, and the Python modules
+  `BI_module.py`, `settings.py`, `frontdesk.py` and `compiler.py`. They are in the tag `v2.1.0`
+- **The old installation route**: `config_path` and
+  `requirements.txt`. The installation is `./init.sh` and `pyproject.toml`
+- The commented code of `source/dowser_beta.tcl`, 924 lines before and 533 after. The commands
+  that it gives to VMD and Dowser are the same
 
 ### Changed
 

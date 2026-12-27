@@ -22,14 +22,15 @@ what it discharged is in `docs/archive/project-state-2.1.0.md`, with the evidenc
 
 **2.2.0 is the work below.** It is additive: the shell pipeline keeps working throughout.
 Done: `mhcbi` installs and configures, projects are created in the results directory, the test
-harness can fail, and the reference sets are structures of the current pipeline. Open: a
-Python module called by the pipeline, the quoting, and the unreachable files. Python replacing the shell is 3.0.0, because it breaks the commands the
+harness can fail, the reference sets are structures of the current pipeline, and the unused
+files are deleted. Open: a Python module called by the pipeline, step 4, and the checkpoint,
+step 9a. Steps 5 and 7 are moved to later releases. Python replacing the shell is 3.0.0, because it breaks the commands the
 publications describe (ADR 0012, D34).
 
 The facts the remaining work is sized against, measured at 2.0.0: 57 scripts
 in `source/`, of which 24 transform text only; 358 unquoted expansions and 29 shellcheck
 errors; one script that does not parse; 18 code files unreachable from the real entry
-points, of which `setup.py` has since been removed. The full measurement is in `docs/archive/project-state-2.1.0.md`.
+points, of which the unused ones have since been removed (ADR 0006). The full measurement is in `docs/archive/project-state-2.1.0.md`.
 
 ## Target
 
@@ -118,7 +119,7 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 | D20 | The eight unreachable Bash scripts are tools invoked by hand. They are kept and documented. The broken and unreachable files are deleted only after 2.1.0 proves the pipeline runs without them | 0006 |
 | D24 | Facio is an engineering tool, not part of the science. It is replaceable and places no constraint on the design | - |
 | D26 | The licence becomes AGPL-3.0, or any later version (`AGPL-3.0-or-later`). Third-party components are recorded in `THIRD-PARTY` and are not covered by it | 0008 |
-| D27 | The Tcl files `dowser.tcl` and `dowser_beta.tcl` come from the VMD Dowser plugin, under the University of Illinois Open Source License. The Dowser program is separate and is cited; no licence statement accompanies it. Replacing it is a later goal | 0008 |
+| D27 | The Tcl file `dowser_beta.tcl`, and `dowser.tcl` until it was removed (D30), come from the VMD Dowser plugin, under the University of Illinois Open Source License. The Dowser program is separate and is cited; no licence statement accompanies it. Replacing it is a later goal | 0008 |
 | D28 | Programming is delegated. Architecture, decisions and scientific judgement are not | - |
 | D34 | 2.1.0 carries one claim, that the pipeline runs again, and changes nothing about how it is invoked. The layout, the Python modules in use and the replaced reference sets are 2.2.0; Python replacing the shell is 3.0.0 | 0012 |
 | D33 | Validation is structural. The test checks that the pipeline builds the molecules the manual describes and that the composition matches the reference. Energies are not compared across program generations | 0011 |
@@ -136,13 +137,12 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 | D46 | Packaging is `pyproject.toml` with setuptools. `setup.py` and `setup.cfg` are removed: they declared version 1.0.1, a universal Python 2 and 3 wheel, and an entry point of their own, and two packaging files that disagree is a trap. The installed command is `mhcbi` | - |
 | D32 | PROPKA 3.5.1 is used, and its protonation assignment is accepted where it differs from PROPKA 3.1. The difference is documented, not removed. Reproducing a published number exactly requires PROPKA 3.1 | 0010 |
 | D31 | The chain identifiers and residue numbers are restored after the Open Babel join, by `source/restore_residue_ids.sh`. Open Babel 3 rewrites both, which breaks the substitutions without reporting an error | 0009 |
-| D30 | `source/dowser.tcl` is removed in Part I step 9, after the legacy pipeline has run. The pipeline copies this file but never loads it: VMD provides its own. `source/dowser_beta.tcl` stays, with its licence | 0008 |
+| D30 | `source/dowser.tcl` is removed, after the legacy pipeline has run. The pipeline copied this file but never loaded it: VMD provides its own. `source/dowser_beta.tcl` stays, with its licence | 0008 |
 
 ## Plan
 
-The Part I steps. Every step stays in this list, and a ticked one is finished. The open
-ones are 2.2.0 work. Order matters: tests before the quoting sweep, because 358 unquoted
-expansions cannot be changed safely without something that proves the output is unchanged.
+The Part I steps. Every step stays in this list, and a ticked one is finished. Steps 4 and 9a
+close 2.2.0. Steps 5 and 7 are moved to later releases.
 
 - [x] 1. `mhcbi` installer in Python 3, to the layout of ADR 0013: does not modify the
       clone, repeatable, writes the existing `paths.out` and `pro_paths.out` unchanged, and
@@ -160,16 +160,20 @@ expansions cannot be changed safely without something that proves the output is 
 - [ ] 4. `structure.py` plus one converted script. The module handles the 9, 12 and 13 field
       forms, the `PROT` segment identifier (D22) and the partial charges (D21), and
       `validate.py` reads through it. No script of the pipeline calls it yet
-- [ ] 5. Quoting and `set -u` across the remaining Bash; validation lives in Python
+- [ ] 5. Quoting and `set -u` across the remaining Bash; validation lives in Python. **Not in
+      2.2.0, to be discussed again**: Python will replace many of these scripts, and the work
+      done on them would be removed again
 - [x] 6. Licence change to AGPL-3.0, `THIRD-PARTY`, and the packaging minimum:
       `pyproject.toml`, one version number
 - [ ] 7. Reconcile the scripts with actual practice: BFGS for hydrogen optimisation, `1SCF`
-      for partial optimisations (D17)
+      for partial optimisations (D17). **Not in 2.2.0**: it changes what is computed, so it
+      has its own release, after the logging
 - [x] 8. Measure the tolerance against the archived MOPAC2016 results. Closed in 2.1.0 without
       a tolerance (ADR 0011)
-- [ ] 9. Delete the broken and unreachable files, now that the pipeline has been proven to
-      run without them (ADR 0006). Separate commit. This includes `source/dowser.tcl` and the
-      lines that copy it in `part1.sh`, `organizer.sh` and `organizer-sh` (D30)
+- [x] 9. Delete the broken and unreachable files (ADR 0006, Revision 1). Done: 11 files, with
+      `source/dowser.tcl` and the lines that copied it (D30), and the old installation route.
+      The commented code of `source/dowser_beta.tcl` is removed. The tools run by hand are
+      listed in `docs/developers.md`
 - [ ] 9a. Checkpoint: focus audit, documentation, project state
 - [x] 10. Say which release the old documentation describes: one line at the top of
       `docs/Manual_MHCBI.txt`, `docs/Manual_MHCBI.html`, `docs/Install_documentation.txt`,
@@ -220,7 +224,11 @@ Closed:
   hand from its folder, and the test always works in one place
 - `mhcbi` obtains the clone by itself after a plain `pip install`, as ADR 0013 describes. Until
   then it stops with a message that says what to do
-- Centralised logging and debugging. Today every script prints its own messages
+- A record of each run: energies, program versions, charges, timings and the substitution list
+- Centralised logging and debugging. Today every script prints its own messages. With it, a
+  run stops when Chimera substitutes nothing or when the join of the waters doubles the
+  structure. Today both are silent, and only `BindingInteraction.validate` finds them
+- Step 7, after the logging
 - Convert the remaining text-transforming scripts to Python, one per commit
 
 ### Core and science
@@ -252,7 +260,6 @@ Closed:
 - CI on Python 3.11 through 3.14, which is what keeps the version range honest
 - Hashed lock file
 - Mutation testing of the new Python code
-- Fix the `Makefile` (the `script` target is indented with spaces) or remove it
 
 ### Hardening
 

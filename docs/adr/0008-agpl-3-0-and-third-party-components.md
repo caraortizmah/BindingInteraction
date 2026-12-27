@@ -59,9 +59,9 @@ and in the template that `mutmaker.sh` generates. The position taken is that the
 scripts calling a documented interface, contain none of Chimera's code, and are therefore
 not Improvements to Chimera. They remain under the repository licence.
 
-Two facts narrow the question further: `select_waters.py` is scheduled for removal, and the
-mutation scripts that `mutmaker.sh` produces are generated at run time and never
-distributed.
+One fact narrows the question further: the mutation scripts that `mutmaker.sh` produces are
+generated at run time and never distributed. (Corrected 2026-12-27: `select_waters.py` was
+scheduled for removal and is kept, see ADR 0006, Revision 1. The position does not change.)
 
 ## Alternatives considered
 
@@ -69,7 +69,7 @@ distributed.
 pipeline and offers it as a network service without distributing it, which is the case the
 move to containers makes plausible.
 
-**Remove the VMD Dowser plugin files and obtain them from the VMD installation.** Not chosen for now: the licence permits keeping them, and `dowser_beta.tcl` is a modified version that the pipeline needs. `dowser.tcl` is provided by VMD and never loaded from this repository, so it is removed in Part I step 9.
+**Remove the VMD Dowser plugin files and obtain them from the VMD installation.** Not chosen for now: the licence permits keeping them, and `dowser_beta.tcl` is a modified version that the pipeline needs. `dowser.tcl` is provided by VMD and never loaded from this repository, so it is removed in Part I step 9. (Done 2026-12-27.)
 
 **Remove the DFTB3 parameters and require users to download them.** Rejected: they are
 included for reproducibility of published work, and dftb.org already distributes them

@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-24
+Corrected: 2026-12-27, see Revision 1 at the end
 
 ## Context
 
@@ -77,3 +78,24 @@ five unreachable Python modules inflate every later step, including the quoting 
 - The deletion commit is separate and revertible.
 - The eight tools must be documented before the phase closes, or the same analysis will
   flag them again.
+
+## Revision 1, 2026-12-27
+
+The deletion was carried out in 2.2.0, with these differences from the text above.
+
+**`BindingInteraction/__init__.py` is kept.** It was unused when this record was written. Since
+then `pyproject.toml` installs the folder as a Python package, which needs this file, and the
+version number is written in it. Four of the five Python modules are deleted, not five.
+
+**`source/select_waters.py`, `source/script_chimera_waters.sh`,`configure` and `Makefile` are kept**, as tools run by
+hand. The first writes the list of waters that `script_editingwaters.sh` reads, and that tool
+is kept too. Their paths and file names have to be edited before use.
+
+**The old installation route is deleted as well**: `config_path` and
+`requirements.txt`. `pyproject.toml` replaces `requirements.txt`. The
+`clean` target would also have deleted every `.arc`, `.out` and `.log` file under the
+repository, including the archive evidence in `test/mopac2016/`.
+
+**`setup.py` is already removed**, replaced by `pyproject.toml`.
+
+The tools run by hand, ten with these two, are documented in `docs/developers.md`.
