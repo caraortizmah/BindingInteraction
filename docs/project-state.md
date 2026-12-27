@@ -144,13 +144,14 @@ The Part I steps. Every step stays in this list, and a ticked one is finished. T
 ones are 2.2.0 work. Order matters: tests before the quoting sweep, because 358 unquoted
 expansions cannot be changed safely without something that proves the output is unchanged.
 
-- [ ] 1. `mhcbi` installer in Python 3, to the layout of ADR 0013: does not modify the
+- [x] 1. `mhcbi` installer in Python 3, to the layout of ADR 0013: does not modify the
       clone, repeatable, writes the existing `paths.out` and `pro_paths.out` unchanged, and
       stands beside `./init.sh` rather than in place of it. The test working directory moves
-      outside the clone, and results go to the user's results directory. Done: the
+      outside the clone; results go to the user's results directory in step 11. Done: the
       programs are found under their installed names, and a plain `pip install` says that the
       clone is needed; configuration is one JSON file for each user (D40); the test works in
-      `~/mhcbi-test`. Open: one real run of the test from its new directory
+      `~/mhcbi-test`. Confirmed on 2026-12-27 with a real short test in the container: 19 jobs
+      passed, 0 failed, 9 final structures
 - [x] 2. `mhcbi check`: reports each of the five required programs as found or missing, with
       version. It finds the installed names, and the paths of the image
 - [x] 3. Offline tests: `BindingInteraction/validate.py` and `test/test_structural.py`.
