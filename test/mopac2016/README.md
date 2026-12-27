@@ -4,6 +4,7 @@ Corrected 2026-12-26: the `.arc` row below said that every coordinate carries `+
 file carries `+1` on the atoms the `OPT(...)` keyword selected, which is part of what this
 evidence records. The closing section is rewritten because the tolerance it described was
 closed without one; see `../../docs/adr/0011-validation-is-structural-not-numerical.md`.
+Corrected 2026-12-27: the last paragraph explained the difference by a local minimum.
 
 **This folder is archive evidence. Nothing here is run, and nothing here is regenerated.**
 
@@ -65,5 +66,5 @@ generation mixes two parameterisations, so validation is structural instead. The
 is in `../../docs/adr/0011-validation-is-structural-not-numerical.md`, and the structural
 comparison is in `../structural-comparison.md`.
 
-Do not expect the numbers to match exactly. A different version of a semi-empirical
-optimiser reaches a different local minimum. Do not compare these files byte for byte.
+Do not expect the numbers to match exactly. The calculation is a single point on a fixed
+geometry, so the difference comes from the change of program version. Do not compare these files byte for byte.
