@@ -21,9 +21,9 @@ what it discharged is in `docs/archive/project-state-2.1.0.md`, with the evidenc
 `test/structural-comparison.md`.
 
 **2.2.0 is the work below.** It is additive: the shell pipeline keeps working throughout.
-The layout stops mixing code with results, the two Python modules are actually called, the
-reference sets are replaced by structures from the current pipeline, and the test-harness
-defects are fixed. Python replacing the shell is 3.0.0, because it breaks the commands the
+Done: `mhcbi` installs and configures, projects are created in the results directory, the test
+harness can fail, and the reference sets are structures of the current pipeline. Open: a
+Python module called by the pipeline, the quoting, and the unreachable files. Python replacing the shell is 3.0.0, because it breaks the commands the
 publications describe (ADR 0012, D34).
 
 The facts the remaining work is sized against, measured at 2.0.0: 57 scripts
@@ -33,8 +33,8 @@ points, of which `setup.py` has since been removed. The full measurement is in `
 
 ## Target
 
-2.2.0 makes the pipeline maintainable without changing what it computes. A run writes data
-and not copies of the code; the Python modules written in 2.1.0 are called by the pipeline;
+2.2.0 makes the pipeline maintainable without changing what it computes. Projects live
+in the results directory, outside the code; the Python modules written in 2.1.0 are called by the pipeline;
 the reference sets are the structures the current software produces; and the test harness
 can fail. The shell entry points keep working, so this is still an upgrade and not a
 redesign.
@@ -86,7 +86,7 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 
 | ID | Decision | ADR |
 | --- | --- | --- |
-| D1 | `test/si_short` and `test/si_straight` are the structural reference; `test/mopac2016/` is the numerical reference. Comparison is by content, not byte for byte | 0001 |
+| D1 | `test/si_short` and `test/si_straight` are the structural reference, since 2026-12-27 with structures of the current pipeline; `test/mopac2016/` is the numerical reference. Comparison is by content, not byte for byte | 0001 |
 | D2 | Heavy atoms and residue counts are conserved end to end; only hydrogens may change, and only where PROPKA acted | 0001 |
 | D3 | The Chimera rotamer path is the evidence that the published work reproduces. It must keep working | 0001, 0003 |
 | D4 | The classic path is the **temporary** default. New methods are added as options; once validated one becomes default and the classic path becomes an archive option | 0003 |
@@ -131,7 +131,7 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 | D41 | The container is optional and encouraged. Results are written to the host so that they survive it; a test is the exception | 0013 |
 | D42 | The Python grows beside the shell and takes functions from it one at a time. Shell is converted where there is a reason, and left alone where there is not | 0013 |
 | D43 | The DFTB3 3OB parameter set is copied into a project only when GAMESS is configured. Only the FMO stage reads it, and it is 76.7 MB against 12 to 48 MB of results | 0013 |
-| D44 | A MOPAC step is counted as passed on `ENDED NORMALLY`. The bare word `NORMALLY` is also inside `ABNORMALLY`, so searching for it counted every abnormal ending among the passes as well. MOPAC prints the same banner when it refuses a geometry, so the banner is not sufficient: step 12 adds the test for the `.arc` | - |
+| D44 | A MOPAC step is counted as passed when it prints `ENDED NORMALLY` and writes its `.arc`. The bare word `NORMALLY` is also inside `ABNORMALLY`, so searching for it counted every abnormal ending among the passes as well. MOPAC prints the same banner when it refuses a geometry, so the banner is not sufficient | - |
 | D45 | `tester.sh` is tested against a fabricated run rather than a calculated one. It calls no external program, so a run can be built from empty files in the right shape. A complete calculation costs hours; the fabricated one costs a tenth of a second | - |
 | D46 | Packaging is `pyproject.toml` with setuptools. `setup.py` and `setup.cfg` are removed: they declared version 1.0.1, a universal Python 2 and 3 wheel, and an entry point of their own, and two packaging files that disagree is a trap. The installed command is `mhcbi` | - |
 | D32 | PROPKA 3.5.1 is used, and its protonation assignment is accepted where it differs from PROPKA 3.1. The difference is documented, not removed. Reproducing a published number exactly requires PROPKA 3.1 | 0010 |
@@ -183,18 +183,18 @@ expansions cannot be changed safely without something that proves the output is 
       `docker/README.md` mounts (D38), and does not touch an existing one without `--update`.
       Confirmed on 2026-12-27 in a container created with the new command. The copies of the
       pipeline's own scripts, 0.65 MB, stay until 3.0.0, when Python replaces those scripts
-- [ ] 12. The test harness must be able to fail. Done: abnormal endings are no longer counted
+- [x] 12. The test harness must be able to fail. Done: abnormal endings are no longer counted
       as passes, stage 3 no longer reports a complete run as incomplete, and
-      `test_mhcbi.sh` removes only the chosen variant, after asking. Open: MOPAC prints
-      `JOB ENDED NORMALLY` even when it refuses the geometry, and `tester.sh` counts that as
-      passed. Test for the `.arc` of each job instead
-- [ ] 13. Replace `test/si_short` and `test/si_straight` with the structures of the current
+      `test_mhcbi.sh` removes only the chosen variant, after asking. A job passes only
+      with its `.arc`, because MOPAC prints `JOB ENDED NORMALLY` even when it refuses the
+      geometry (D44)
+- [x] 13. Replace `test/si_short` and `test/si_straight` with the structures of the current
       runs, justified by `test/structural-comparison.md`. The 2026 runs produced no `.inp`, so
       this replaces the 9 `.pdb` in each folder but not the 9 GAMESS FMO `.inp`, which were
       built from the 2020 structures. After it the two no longer describe the same
-      structures, and `test/README.md` must say so
-- [ ] 14. Remove e-mail addresses and personal information from every script header, and
-      remove the Open Babel 2 branches, which are untested and unsupported
+      structures, and `test/README.md` says so
+- [x] 14. Remove e-mail addresses and personal information from every script header, and
+      remove the Open Babel 2 branches, which are untested and unsupported. The author's name stays
 
 ## Open questions
 
