@@ -59,7 +59,3 @@ target/
 # 
 paths.out
 pro_paths.out
-
-# Private working notes. Not part of the published project; the public record
-# lives in docs/ and the ADRs.
-.notes/
