@@ -25,13 +25,6 @@ do
 
 done
 
-#cleaning previous test
-
-echo "cleaning previous test"
-rm -f *.out
-rm -f *.log
-rm -f conf.sh
-
 while :
 do
 
@@ -64,15 +57,21 @@ do
 
 done
 
-# The results of each variant live in their own folder under workdir_test. Removing
-# the whole of workdir_test destroyed the other variant's results as well, which is
-# how the short test results were lost on 2026-12-25. Only the chosen variant is
-# removed, and only after saying so.
-if [ -d "workdir_test/${WORK_NAME}" ]; then
-  read -p "Delete the previous results in workdir_test/${WORK_NAME}? (y/n): " answer
+# The test works outside the installation, in ~/mhcbi-test or in the directory given in
+# MHCBI_TEST, and writes nothing beside the scripts.
+PDB_PATH=$PWD
+MHCBI_PATH=$(dirname "$PDB_PATH")
+WORK_PATH=${MHCBI_TEST:-$HOME/mhcbi-test}
+PROJECT="${WORK_PATH}/${WORK_NAME}"
+echo "The test works in ${PROJECT}"
+
+# Each variant has its own folder. Only the chosen one is removed, and only after a yes.
+# The short test results were lost on 2026-12-25 because the whole directory was removed.
+if [ -d "$PROJECT" ]; then
+  read -p "Delete the previous results in ${PROJECT}? (y/n): " answer
   case "${answer,,}" in
     y|yes)
-      rm -rf "workdir_test/${WORK_NAME}"
+      rm -rf "$PROJECT"
       ;;
     *)
       echo "Keeping them. Move them aside and run the test again."
@@ -81,8 +80,8 @@ if [ -d "workdir_test/${WORK_NAME}" ]; then
   esac
 fi
 
-PDB_PATH=$PWD
-WORK_PATH=$(echo "${PWD}/workdir_test")
+mkdir -p "$PROJECT"
+cd "$PROJECT" || exit 1
 
 cat << EOF > paths.out
 ***Path List***
@@ -95,37 +94,26 @@ cat << EOF > paths.out
 ***
 EOF
 
-mkdir -p workdir_test
-cp ../pro_paths.log .
-cp ../conf.sh .
-cp ../source/get_propaths.sh .
-chmod +x get_propaths.sh
-./get_propaths.sh
-
-cd ${WORK_PATH}
-mkdir -p ${WORK_NAME}
-cp -r ../../source/ ${WORK_PATH}/${WORK_NAME}
-cp -r ../../misc/ ${WORK_PATH}/${WORK_NAME}
-cd ${WORK_PATH}/${WORK_NAME}/source/
+cp -r "${MHCBI_PATH}/source" .
+cp -r "${MHCBI_PATH}/misc" .
+cd source/
 chmod +x *.sh #giving permissions
 chmod +x *.tcl
 cd ../
-cp ${PDB_PATH}/${PDB_NAME} .
-#cp ../../paths.out .
-cp ../../pro_paths.out .
+cp "${PDB_PATH}/${PDB_NAME}" .
+cp "${MHCBI_PATH}/pro_paths.log" .
+./source/get_propaths.sh
 mkdir -p optimizations
 mkdir -p mutations
 mkdir -p calculations
 mkdir -p fmo-calculations
-cp ../../paths.out .
 
-cd ${WORK_PATH}/${WORK_NAME}/
 cp source/organizer.sh .
 cp source/tester.sh .
 cp source/run_mhcbi.sh .
 
 ./organizer.sh
-cp ../../listm_test-tmp mutations/listm.log
+cp "${PDB_PATH}/listm_test-tmp" mutations/listm.log
 ./run_mhcbi.sh
 
 echo " "
@@ -163,10 +151,10 @@ cp -r ../calculations/final_pdbs input_pdbs
 mkdir -p fmo_molecules
 
 #***only for test
-cp ../../../${si_short}/*.inp fmo_molecules/
+cp "${PDB_PATH}/${si_short}"/*.inp fmo_molecules/
 #***
 
-cd ${WORK_PATH}/${WORK_NAME}/
+cd "$PROJECT"
 
 if [ -f "pro_paths.out" ]; then
   GAMESS_PATH=$(grep "4 " pro_paths.out | cut -d':' -f2)
@@ -180,7 +168,7 @@ chmod +x fmoexemaker.sh
 ./fmoexemaker.sh "${GAMESS_PATH}"
 rm -f fmoexemaker.sh
 
-cd ${WORK_PATH}/${WORK_NAME}/
+cd "$PROJECT"
 cp source/run_mhcbifmo.sh .
 mv exec_fmo.sh fmo-calculations/fmo_molecules/
 chmod +x run_mhcbifmo.sh
