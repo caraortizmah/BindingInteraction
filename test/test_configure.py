@@ -82,3 +82,38 @@ def test_the_dftb3_parameters_are_copied_with_gamess(tmp_path, repository, progr
     gamess = executable(tmp_path / "bin", "gamess")
     project = configure(tmp_path, programs, gamess=str(gamess))
     assert (project / "misc" / "param_DFTB3" / "3ob-3-1" / "C-C.skf").is_file()
+
+
+def on_path(tmp_path, monkeypatch, *names):
+    """A PATH that holds only stand-ins with these names, and no recorded project."""
+    bin_dir = tmp_path / "path"
+    bin_dir.mkdir()
+    for name in names:
+        executable(bin_dir, name)
+    monkeypatch.setenv("PATH", str(bin_dir))
+    monkeypatch.chdir(tmp_path)
+    return bin_dir
+
+
+def test_programs_are_found_under_the_names_they_are_installed_with(tmp_path, monkeypatch):
+    """PROPKA 3 installs propka3 and Open Babel 3 installs obabel."""
+    bin_dir = on_path(tmp_path, monkeypatch, "propka3", "propka", "obabel", "babel")
+    assert mhcbi.find_program("propka") == str(bin_dir / "propka3")
+    assert mhcbi.find_program("babel") == str(bin_dir / "obabel")
+
+
+def test_every_program_of_the_image_can_be_found():
+    """docker/README.md lists where the image holds each program. The ones that are not on
+    PATH there have to be looked for by their full path."""
+    table = (ROOT / "docker" / "README.md").read_text()
+    for path in ("/opt/mopac/bin/mopac", "/opt/chimera/bin/chimera"):
+        assert f"`{path}`" in table
+        assert any(path in names for names in mhcbi.PROGRAM_NAMES.values())
+
+
+def test_configure_without_the_pipeline_scripts_says_what_to_do(tmp_path, monkeypatch, programs):
+    """A plain pip install has no source/ beside it. Nothing is created in that case."""
+    monkeypatch.setattr(mhcbi, "repository_root", lambda: tmp_path / "site-packages")
+    with pytest.raises(SystemExit, match="pip install -e"):
+        configure(tmp_path, programs)
+    assert not (tmp_path / "work").exists()

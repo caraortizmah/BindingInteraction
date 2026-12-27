@@ -46,6 +46,12 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Changed
 
+- **`mhcbi` finds the programs under the names they are installed with.** It looked on `PATH`
+  for `propka` and `babel`, while PROPKA 3 installs `propka3` and Open Babel 3 installs
+  `obabel`. It now looks for those first, and for MOPAC and Chimera also where the image of
+  `docker/` holds them. In the container, `mhcbi check` needs no path
+- `mhcbi configure` run from a plain `pip install` ended in a traceback, because the pipeline
+  scripts are only in the clone. It now says so, says what to do, and creates nothing
 - The licence is stated as AGPL-3.0-or-later. The 2.1.0 records said AGPL-3.0 without saying
   whether later versions apply
 - The records of 2026-12-26 are audited and corrected. In `test/structural-comparison.md`,

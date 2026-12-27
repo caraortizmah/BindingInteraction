@@ -49,6 +49,14 @@ PROGRAMS = (
     ("chimera", "UCSF Chimera", True),
 )
 PROGRAM_ORDER = ("mopac", "propka", "vmd", "gamess", "babel", "chimera")
+# Where each program is looked for, in order. PROPKA 3 and Open Babel 3 install under names
+# of their own. MOPAC and Chimera are not on PATH in the image of docker/.
+PROGRAM_NAMES = {
+    "mopac": ("mopac", "/opt/mopac/bin/mopac"),
+    "propka": ("propka3", "propka"),
+    "babel": ("obabel", "babel"),
+    "chimera": ("chimera", "/opt/chimera/bin/chimera"),
+}
 NO_GAMESS = "no-gamess"
 CONFIG_NAME = "mhcbi.json"
 
@@ -71,9 +79,12 @@ def ask(prompt: str, default: str = "") -> str:
 
 
 def find_program(name: str) -> str:
-    """Look for a program on PATH, so the user is asked only when it is not there."""
-    found = shutil.which(name)
-    return found or ""
+    """Look for a program, so the user is asked only when it is not found."""
+    for candidate in PROGRAM_NAMES.get(name, (name,)):
+        found = shutil.which(candidate)
+        if found:
+            return found
+    return ""
 
 
 def repository_root() -> Path:
@@ -171,7 +182,7 @@ def check(args: argparse.Namespace) -> int:
             print(f"{label:<14}{'skipped':<10}{'':<12}not used in 2.1.0")
             continue
         if not value:
-            print(f"{label:<14}{'MISSING':<10}{'':<12}not found on PATH")
+            print(f"{label:<14}{'MISSING':<10}{'':<12}not found")
             if required:
                 missing.append(label)
             continue
@@ -192,6 +203,11 @@ def check(args: argparse.Namespace) -> int:
 
 def configure(args: argparse.Namespace) -> int:
     repository = repository_root()
+    if not (repository / "source" / "organizer.sh").is_file():
+        raise SystemExit(
+            "mhcbi: the pipeline scripts are not beside this installation.\n"
+            "       Clone the repository and run `pip install -e .` in the clone."
+        )
 
     work_root = resolve(args.work or (not args.batch and ask(
         "Work directory", str(Path.home() / "mhcbi-work"))) or str(Path.home() / "mhcbi-work"))

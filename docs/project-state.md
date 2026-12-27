@@ -147,15 +147,12 @@ expansions cannot be changed safely without something that proves the output is 
 - [ ] 1. `mhcbi` installer in Python 3, to the layout of ADR 0013: does not modify the
       clone, repeatable, writes the existing `paths.out` and `pro_paths.out` unchanged, and
       stands beside `./init.sh` rather than in place of it. The test working directory moves
-      outside the clone, and results go to the user's results directory. Three gaps are known:
-      - configuration is one JSON file for each project and does not hold the results
-        directory; ADR 0013 and D40 ask for one for each user that does
-      - `mhcbi` looks on `PATH` for `propka` and `babel`, but the programs are installed as
-        `propka3` and `obabel`, so they are found only when their paths are given
-      - `mhcbi configure` works after `pip install -e .` and fails after a plain
-        `pip install`, because `source/` comes from the clone
-- [ ] 2. `mhcbi check`: reports each of the five required programs as found or missing, with
-      version. Written; it is finished when it finds the installed names listed in step 1
+      outside the clone, and results go to the user's results directory. Done: the
+      programs are found under their installed names, and a plain `pip install` says that the
+      clone is needed. Open: configuration is one JSON file for each project and does not hold
+      the results directory; ADR 0013 and D40 ask for one for each user that does
+- [x] 2. `mhcbi check`: reports each of the five required programs as found or missing, with
+      version. It finds the installed names, and the paths of the image
 - [x] 3. Offline tests: `BindingInteraction/validate.py` and `test/test_structural.py`.
       Heavy atoms and residues conserved, complex = receptor + ligand, the substitution
       applied where the mutation list names it, and the three coordinate forms
@@ -222,6 +219,8 @@ Closed:
   container, but `init.sh` and `install.sh` move eight tracked files with `mv`, so `git pull`
   can fail afterwards and a second clone is needed. Copying them with `cp` is expected to be
   enough. `clean.sh` is adjusted with it, and the warning in `docker/README.md` goes
+- `mhcbi` obtains the clone by itself after a plain `pip install`, as ADR 0013 describes. Until
+  then it stops with a message that says what to do
 - Centralised logging and debugging. Today every script prints its own messages
 - Convert the remaining text-transforming scripts to Python, one per commit
 
