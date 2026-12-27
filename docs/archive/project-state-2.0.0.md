@@ -46,7 +46,7 @@ From `pro_paths.log` and the MOPAC output headers of the April 2020 runs.
 | UCSF Chimera | 1.13.1, `/opt/UCSF/Chimera64-1.13.1/bin/chimera` | not 1.9, which is what a dead script hardcodes |
 | Open Babel | 2.x, `/usr/bin/babel` | 3.1.1 was also installed at `/usr/local/bin/obabel` but was **not** the configured one |
 | VMD | `/usr/local/bin/vmd` | version not recorded |
-| PROPKA | 3.1, `/home/caom/bin/propka31` | |
+| PROPKA | 3.1, `~/bin/propka31` | |
 | GAMESS | `no-gamess` | not configured; stage 4 was not exercised |
 | Facio | not configured | fragmentation done by hand; test data ships pre-made `.inp` files |
 
