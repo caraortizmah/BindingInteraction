@@ -1,10 +1,9 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This program executes propka3.1 in all pdb from "tobe_charged" folder.
 
-# propka="/home/caom/bin/propka31" - manual mode
+# propka="~/bin/propka31" - manual mode
 
 PROPKA="$1"
 

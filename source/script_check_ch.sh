@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #@comment:
 #Selecting information about the charged residues that will be changed (adding or deleting H)
 

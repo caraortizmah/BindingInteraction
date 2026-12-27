@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This program creates an input in mopac to add hydrogens in a molecule
 
 #mopac16="/opt/mopac/MOPAC2016.exe" #Path of MOPAC program - manual mode

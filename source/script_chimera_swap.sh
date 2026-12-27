@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #@comment:
 #This program executes a script without graphic environment
 

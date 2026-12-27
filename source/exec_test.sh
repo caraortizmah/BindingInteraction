@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This program organizes files to execute them propka3.1.
 
 rungms="/usr/local/bin/rungms" #Path of rungms program

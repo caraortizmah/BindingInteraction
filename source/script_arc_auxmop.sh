@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #@comment:
 #This program converts a .arc file into a .mop file using arguments in the name
 

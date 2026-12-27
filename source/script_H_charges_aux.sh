@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 
   #awk 'BEGIN{i=1} NF=="5"{printf "%1d%5s%4s%2s%9d%11d \n",i++,$1,$2,$3,$4,$5}' aux2.pdb > 1BX2_"$name".pdb
   

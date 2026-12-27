@@ -1,6 +1,5 @@
 #!/bin/bash
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 
 FILE=paths.out
 FILE2=pro_paths.out

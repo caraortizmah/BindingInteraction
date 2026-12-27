@@ -8,10 +8,9 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
 
 ## [Unreleased]
 
-Work towards 2.2.0: the working directory holding data only, the two Python modules
-actually called by the pipeline, the reference sets replaced by structures from the current
-runs, the test-harness defects, and the removal of the unreachable virtual-machine link
-from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
+Work towards 2.2.0. Done: the installer and the results directory, the test-harness defects
+and the new reference sets. Open: a Python module called by the pipeline, the unreachable
+files, and the removal of the unreachable virtual-machine link from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Added
 
@@ -44,6 +43,15 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Changed
 
+- **The reference structures of `test/si_short` and `test/si_straight` are those of the current
+  pipeline**, 9 PDB files in each folder. The 2020 files are in the tags `v2.0.0` and `v2.1.0`.
+  P06 of the short set now holds the residue that the mutation list names. The GAMESS input
+  files are not replaced, because the current runs produce none: they still describe the 2020
+  structures
+- **The Open Babel 2 branches are removed** from `source/dowser_loops_script.sh` and
+  `source/script_dow_to_mopac.sh`. They were untested, and Open Babel 3 is required
+- The e-mail addresses are removed from 71 files and from `pyproject.toml`, and
+  paths with a user name are removed. The author's name stays
 - **The pipeline test works outside the installation**, in `~/mhcbi-test` or in the directory
   given in `MHCBI_TEST`. It worked in `test/workdir_test` and left files beside the scripts.
   `test/test_pipeline_test.py` checks where it writes and that results are deleted only after
@@ -78,8 +86,11 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 - **The test harness counted the failures among the passes.** `source/tester.sh` searched
   its outputs for `NORMALLY`, which is also inside `ABNORMALLY`, so a job that ended
   abnormally was counted once as passed and once as failed. It now searches for
-  `ENDED NORMALLY`, which matches the one banner and cannot match the other. A geometry that
-  MOPAC refuses still prints that banner and is still counted as passed
+  `ENDED NORMALLY`, which matches the one banner and cannot match the other
+- **A job passes only when it also wrote its archive.** MOPAC prints the normal banner when it
+  refuses a geometry, and then writes no `.arc`; `source/tester.sh` counted that as passed. A
+  job that stopped in the middle was not counted at all. Both are now failures, and every job
+  is listed by name with its verdict
 - **Stage 3 reported a complete run as incomplete.** It compared the number of substituted
   structures with the number of final PDB files. Each structure yields three files, the
   complex, the receptor and the ligand, so the two counts could never be equal and every

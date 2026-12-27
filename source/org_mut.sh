@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This program manages all script from the mutation part in the BindingInteraction pipeline.
 
 dir="$1"

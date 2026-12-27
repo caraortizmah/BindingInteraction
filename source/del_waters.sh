@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This program deletes water coordinates from an pdb file returning it in the same format.
 
 arg="$1"

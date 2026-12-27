@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This program converts a .arc file into a .pdb file
 
 mopac16="/opt/mopac/MOPAC2016.exe" #Path of MOPAC program

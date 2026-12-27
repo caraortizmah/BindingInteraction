@@ -3,8 +3,6 @@
 #*************************************
 # The MCH Binding Interaction (MHCBI) pipeline
 # @author Carlos Andres Ortiz-Mahecha
-#  (email: caraortizmah@gmail.com)
-#  (email: caraortizmah@unal.edu.co)
 # @comment:
 #  This is the initial program enabling installation, setup, and running.
 #*************************************
@@ -15,8 +13,6 @@
 #******           This pipeline has been developed by                              ******
 #******                                                                            ******
 #******               CARLOS ANDRES ORTIZ-MAHECHA                                  ******
-#******                 caraortizmah@gmail.com                                     ******
-#******                caraortizmah@unal.edu.co                                    ******
 #******                                                                            ******
 #****** Further info :                                                             ******
 #******                 https://github.com/caraortizmah/BindingInteraction         ******

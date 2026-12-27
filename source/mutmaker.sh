@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This program creates a chimera script for python. The new script can change residues froma pdb input.
 
 dir="$1"
@@ -22,7 +21,6 @@ tag="$(awk -F '_noW'  '{print $1}'  <<<  "$name")"
 
 cat << EOF > script_chimera_mut.py
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This python program calls some routines in chimera to creates the substitutions using Dunbrack library
 
 

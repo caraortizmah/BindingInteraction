@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This program converts a .arc file into a .pdb file
 
 rungms="/usr/local/bin/rungms" #Path of GAMESS program

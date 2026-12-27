@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This program manages all script from the single point calculation part in the BindingInteraction pipeline.
 
 PROPKA="$1"

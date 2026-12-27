@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This program creates a script that runs FMO GAMESS inputs.
 
 gamess_path="$1"
@@ -45,7 +44,6 @@ done
 cat << EOF > exec_fmo.sh
 #!/bin/bash
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This script creates another script regarding GAMESS path and options.
 
 

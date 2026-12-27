@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This program executes mopac16 in all files
 
 mopac16="/opt/mopac/MOPAC2016.exe" #Path of MOPAC program

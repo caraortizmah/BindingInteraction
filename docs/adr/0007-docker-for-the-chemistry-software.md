@@ -18,7 +18,7 @@ The archive evidence records the working environment of April 2020:
 | UCSF Chimera | 1.13.1 |
 | Open Babel | 2.x at `/usr/bin/babel`; 3.1.1 also present but not configured |
 | VMD | `/usr/local/bin/vmd` |
-| PROPKA | 3.1 at `/home/caom/bin/propka31` |
+| PROPKA | 3.1 at `~/bin/propka31` |
 | GAMESS | not configured, `no-gamess` |
 
 ## Decision

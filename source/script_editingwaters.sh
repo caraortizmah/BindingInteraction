@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #comment:
 #This program finds and puts the selected waters from the list in a .pdb file
 

@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This program creates a DFTB format for FMO GAMESS input using DFTB3 parameters.
 
 dir="$1"

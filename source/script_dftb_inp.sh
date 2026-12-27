@@ -1,7 +1,6 @@
 #!/bin/bash
 
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #This program edits a .inp file to calculate a single point using FMO-DFTB3 in GAMESS
 
 

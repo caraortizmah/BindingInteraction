@@ -1,6 +1,5 @@
 #!/bin/bash
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #comment:
 #This program finds out residues to be charged from propka 3.1 outputs
 
