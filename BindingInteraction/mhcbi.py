@@ -1,7 +1,7 @@
 """Configuration and project setup for the MHCBI pipeline.
 
-Replaces init.sh, install.sh, setup.sh, pre-run.sh, conf.sh, paths.sh, pro_paths.sh
-and source/get_propaths.sh.
+Stands beside init.sh, install.sh, setup.sh, pre-run.sh, conf.sh, paths.sh, pro_paths.sh
+and source/get_propaths.sh, which keep working until 3.0.0 (ADR 0013).
 
 Three rules it follows that those scripts did not:
 
