@@ -193,13 +193,20 @@ Proceed as follows:
 
 An **image** is the installed system, made once by `docker build`. A **container** is a working session started from it. Closing or removing a container does not affect the image.
 
-The image holds the external programs, not the pipeline scripts.
+| Situation | What to do |
+| --- | --- |
+| There is no container yet | "First time", once |
+| The container exists | "Every time after that" |
+
+`docker ps -a` lists the containers that exist, also the closed ones.
+
+### First time: create the container
 
 Create the work directory first. If it does not exist, Docker creates it owned by root:
 
     mkdir -p ~/mhcbi-work
 
-### Open a new container
+Then create the container and open it:
 
     docker run -it --name mhcbi \
       --user $(id -u):$(id -g) \
@@ -224,20 +231,47 @@ The work directory has the same absolute path inside and outside the container, 
 
 **Keep results in the work directory.** Files there are on the host and remain. Files written anywhere else exist only inside the container and are lost when it is removed.
 
-### Close, open again and remove
+### First time: clone the repository and install the Python
+
+Inside the container:
+
+    cd ~
+    git clone https://github.com/caraortizmah/BindingInteraction.git repo-check
+    cd repo-check
+
+Then install the Python and run its checks with the container commands of [`test/README.md`](../test/README.md).
+
+The clone and the Python environment are in the work directory, so they remain when the container is closed or removed. Keep this clone for the Python checks and for reading the code. To install the pipeline with `./init.sh`, use another clone: `init.sh` moves files inside the clone, and `git pull` can then fail.
+
+### Every time after that: open the existing container
+
+On the host, start Docker and open the container:
+
+    sudo systemctl start docker
+    docker start -ai mhcbi
+
+Inside the container, get the latest version and run the checks:
+
+    cd ~/repo-check
+    git pull
+    source ~/.venvs/mhcbi/bin/activate
+    pytest
+
+`git pull` is enough for changes in the code. Repeat the installation only if `pyproject.toml` changed, or if the clone or the environment was deleted.
+
+To finish, type `exit` and turn Docker off as described under "Security" below.
+
+### Other commands
 
 | Action | Command |
 | --- | --- |
-| Close, from inside | `exit` |
-| Open the same container again | `docker start -ai mhcbi` |
-| List all containers, also closed ones | `docker ps -a` |
 | Remove a closed container | `docker rm mhcbi` |
 | List images | `docker images` |
 | Remove the image | `docker rmi mhcbi:dev` |
 
 `docker run` is used once for each name. If it reports that the name is already in use, the container exists: open it with `docker start -ai mhcbi`.
 
-For a single task, replace `--name mhcbi` with `--rm`. The container is then removed automatically on `exit`. The image and the work directory remain.
+For a single task, replace `--name mhcbi` with `--rm`. The container is then removed automatically on `exit`, so it is not in `docker ps -a` afterwards and cannot be opened again. The image and the work directory remain.
 
 Do not publish ports with `-p`: the pipeline has no network service.
 
