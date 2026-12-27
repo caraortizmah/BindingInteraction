@@ -33,6 +33,7 @@ def home(tmp_path, monkeypatch):
     path = tmp_path / "home"
     path.mkdir()
     monkeypatch.setenv("HOME", str(path))
+    monkeypatch.delenv("MHCBI_RESULTS", raising=False)
     return path
 
 
@@ -42,9 +43,10 @@ def repository(tmp_path, monkeypatch):
     root = tmp_path / "clone"
     (root / "source").mkdir(parents=True)
     (root / "source" / "part1.sh").write_text("#!/bin/bash\n")
-    # configure copies organizer.sh to the project root and runs it. A stand-in that
-    # exits cleanly keeps this test about what is copied, not about what organizer does.
-    (root / "source" / "organizer.sh").write_text("#!/bin/bash\nexit 0\n")
+    # configure copies organizer.sh to the project root and runs it. The stand-in does only
+    # what matters here: like the real one, it puts the example list in mutations/.
+    (root / "source" / "organizer.sh").write_text("#!/bin/bash\ncp source/listm.log mutations/\n")
+    (root / "source" / "listm.log").write_text("example\n")
     (root / "misc" / "param_DFTB3" / "3ob-3-1").mkdir(parents=True)
     (root / "misc" / "param_DFTB3" / "3ob-3-1" / "C-C.skf").write_text("parameters\n")
     monkeypatch.setattr(mhcbi, "repository_root", lambda: root)
@@ -58,14 +60,12 @@ def programs(tmp_path):
     return {name: str(executable(bin_dir, name)) for name in REQUIRED}
 
 
-def configure(tmp_path, programs, gamess=None, name="project", results=None):
+def configure(tmp_path, programs, gamess=None, name="project", results=None, update=False):
     structure = tmp_path / "molecule.pdb"
     structure.write_text("ATOM      1  N   ALA A   1      0.000   0.000   0.000\n")
-    work = tmp_path / "work"
     arguments = [
         "configure", "--batch",
         "--pdb", str(structure),
-        "--work", str(work),
         "--name", name,
     ]
     for program, path in programs.items():
@@ -74,8 +74,10 @@ def configure(tmp_path, programs, gamess=None, name="project", results=None):
         arguments += ["--gamess", gamess]
     if results:
         arguments += ["--results", str(results)]
+    if update:
+        arguments += ["--update"]
     assert mhcbi.main(arguments) == 0
-    return work / name
+    return (results or tmp_path / "home" / "mhcbi-results") / name
 
 
 def test_the_pipeline_scripts_are_copied_into_the_project(tmp_path, repository, programs):
@@ -123,12 +125,12 @@ def test_every_program_of_the_image_can_be_found():
         assert any(path in names for names in mhcbi.PROGRAM_NAMES.values())
 
 
-def test_configure_without_the_pipeline_scripts_says_what_to_do(tmp_path, monkeypatch, programs):
+def test_configure_without_the_pipeline_scripts_says_what_to_do(tmp_path, monkeypatch, programs, home):
     """A plain pip install has no source/ beside it. Nothing is created in that case."""
     monkeypatch.setattr(mhcbi, "repository_root", lambda: tmp_path / "site-packages")
     with pytest.raises(SystemExit, match="pip install -e"):
         configure(tmp_path, programs)
-    assert not (tmp_path / "work").exists()
+    assert not (home / "mhcbi-results").exists()
 
 
 def recorded(home):
@@ -147,22 +149,59 @@ def test_a_second_project_needs_no_program_path(tmp_path, repository, programs, 
 def test_a_path_given_again_replaces_the_recorded_one(tmp_path, repository, programs, home):
     configure(tmp_path, programs)
     other = str(executable(tmp_path / "bin", "mopac-new"))
-    configure(tmp_path, {"mopac": other})
+    configure(tmp_path, {"mopac": other}, name="second")
     assert recorded(home)["programs"] == {**programs, "mopac": other, "gamess": "no-gamess"}
 
 
-def test_the_results_directory_is_recorded_and_kept(tmp_path, repository, programs, home):
-    configure(tmp_path, programs)
+def test_a_project_is_created_in_the_results_directory(tmp_path, repository, programs, home):
+    """Nothing has to be moved after a run (ADR 0013)."""
+    assert (configure(tmp_path, programs) / "paths.out").is_file()
     assert recorded(home)["results"] == "~/mhcbi-results"
-    configure(tmp_path, programs, results=tmp_path / "elsewhere")
+    elsewhere = tmp_path / "elsewhere"
+    project = configure(tmp_path, programs, results=elsewhere)
+    assert f"4 :{elsewhere}\n5 :project\n" in (project / "paths.out").read_text()
+    configure(tmp_path, programs, name="second")
+    assert (elsewhere / "second" / "paths.out").is_file(), "the recorded directory was not used"
+
+
+def test_the_container_states_the_results_directory(tmp_path, repository, programs, home, monkeypatch):
+    """docker run gives it in MHCBI_RESULTS. It is used and not recorded, so the file does not
+    show the user name and a container with other directories needs no change."""
     configure(tmp_path, programs)
-    assert recorded(home)["results"] == str(tmp_path / "elsewhere")
+    mounted = tmp_path / "any name"
+    monkeypatch.setenv("MHCBI_RESULTS", str(mounted))
+    configure(tmp_path, programs)
+    assert (mounted / "project" / "paths.out").is_file()
+    assert recorded(home)["results"] == "~/mhcbi-results"
+    given = tmp_path / "given"
+    configure(tmp_path, programs, results=given)
+    assert (given / "project" / "paths.out").is_file(), "--results did not come first"
+
+
+def test_an_existing_project_is_not_touched(tmp_path, repository, programs):
+    """Results of another run may be there."""
+    project = configure(tmp_path, programs)
+    (project / "source" / "part1.sh").write_text("old\n")
+    with pytest.raises(SystemExit, match="already exists"):
+        configure(tmp_path, programs)
+    assert (project / "source" / "part1.sh").read_text() == "old\n"
+
+
+def test_update_renews_the_scripts_and_keeps_the_substitution_list(tmp_path, repository, programs):
+    """organizer.sh writes the example list over the one of the user."""
+    project = configure(tmp_path, programs)
+    assert (project / "mutations" / "listm.log").read_text() == "example\n"
+    (project / "mutations" / "listm.log").write_text("mine\n")
+    (project / "source" / "part1.sh").write_text("old\n")
+    configure(tmp_path, programs, update=True)
+    assert (project / "mutations" / "listm.log").read_text() == "mine\n"
+    assert (project / "source" / "part1.sh").read_text() == "#!/bin/bash\n"
 
 
 def test_the_results_directory_may_not_be_inside_the_clone(tmp_path, repository, programs, home):
     with pytest.raises(SystemExit, match="results directory is inside the repository"):
         configure(tmp_path, programs, results=repository / "results")
-    assert not (tmp_path / "work").exists()
+    assert not (repository / "results").exists()
     assert not (home / ".config" / "mhcbi.json").exists()
 
 

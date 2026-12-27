@@ -5,8 +5,9 @@ and source/get_propaths.sh, which keep working until 3.0.0 (ADR 0013).
 
 Three rules it follows that those scripts did not:
 
-- It never writes inside the repository. Everything it creates goes under the work
-  directory the user chooses, except its own configuration file.
+- It never writes inside the repository. A project is created in the results directory the
+  user chooses, so nothing is moved after a run. An existing project is changed only with
+  --update.
 - It is repeatable. Every answer can be given on the command line. The program paths and the
   results directory are recorded once for each user, in ~/.config/mhcbi.json, so the next
   project does not ask for them.
@@ -108,11 +109,16 @@ def read_config() -> dict:
     return json.loads(path.read_text()) if path.is_file() else {}
 
 
-def outside(repository: Path, path: Path, what: str) -> Path:
-    """Refuse a directory inside the clone."""
+def results_directory(args: argparse.Namespace, saved: dict, repository: Path) -> Path:
+    """From the command line, then MHCBI_RESULTS, then the saved answer, then ask."""
+    default = str(Path.home() / "mhcbi-results")
+    value = args.results or os.environ.get("MHCBI_RESULTS") or saved.get("results")
+    if not value:
+        value = default if args.batch else ask("Results directory", default)
+    path = resolve(value)
     if path == repository or repository in path.parents:
         raise SystemExit(
-            f"mhcbi: the {what} directory is inside the repository: {path}\n"
+            f"mhcbi: the results directory is inside the repository: {path}\n"
             "       Choose a directory outside it, so a run cannot delete the clone."
         )
     return path
@@ -232,33 +238,28 @@ def configure(args: argparse.Namespace) -> int:
             "       Clone the repository and run `pip install -e .` in the clone."
         )
 
-    work_root = resolve(args.work or (not args.batch and ask(
-        "Work directory", str(Path.home() / "mhcbi-work"))) or str(Path.home() / "mhcbi-work"))
-    outside(repository, work_root, "work")
+    saved = read_config()
+    results = results_directory(args, saved, repository)
 
     pdb = resolve(args.pdb or (not args.batch and ask("PDB structure file")) or "")
     if not pdb.is_file():
         raise SystemExit(f"mhcbi: no such PDB file: {pdb}")
 
     name = args.name or (not args.batch and ask("Project name", pdb.stem)) or pdb.stem
-    project = work_root / name
+    project = results / name
+    if project.exists() and not args.update:
+        raise SystemExit(
+            f"mhcbi: the project already exists: {project}\n"
+            "       Give another --name, or --update to renew its scripts and paths."
+        )
 
-    saved = read_config()
     programs = collect_programs(args, saved.get("programs", {}))
-    default_results = str(Path.home() / "mhcbi-results")
-    results = outside(repository, resolve(
-        args.results or saved.get("results")
-        or (not args.batch and ask("Results directory", default_results)) or default_results
-    ), "results")
-
+    # MHCBI_RESULTS is stated by docker run at every start, so it is not recorded.
+    if args.results or not os.environ.get("MHCBI_RESULTS"):
+        saved["results"] = shorten(results)
+    saved["programs"] = {key: shorten(value) for key, value in programs.items()}
     config_path().parent.mkdir(parents=True, exist_ok=True)
-    config_path().write_text(json.dumps(
-        {
-            "programs": {key: shorten(value) for key, value in programs.items()},
-            "results": shorten(results),
-        },
-        indent=2,
-    ) + "\n")
+    config_path().write_text(json.dumps(saved, indent=2) + "\n")
 
     for directory in ("optimizations", "mutations", "calculations", "fmo-calculations"):
         (project / directory).mkdir(parents=True, exist_ok=True)
@@ -279,13 +280,16 @@ def configure(args: argparse.Namespace) -> int:
 
     write_paths_out(
         project / "paths.out",
-        [str(repository), str(pdb.parent), pdb.name, str(work_root), name],
+        [str(repository), str(pdb.parent), pdb.name, str(results), name],
     )
     write_pro_paths_out(
         project / "pro_paths.out",
         [programs[key] for key in PROGRAM_ORDER],
     )
 
+    # organizer.sh puts the example list in mutations/. The list of the user is kept.
+    substitutions = project / "mutations" / "listm.log"
+    kept = substitutions.read_bytes() if substitutions.is_file() else None
     shutil.copy2(project / "source" / "organizer.sh", project / "organizer.sh")
     result = subprocess.run(
         ["bash", "organizer.sh"], cwd=project, text=True, capture_output=True
@@ -293,10 +297,12 @@ def configure(args: argparse.Namespace) -> int:
     if result.returncode != 0:
         sys.stderr.write(result.stdout + result.stderr)
         raise SystemExit("mhcbi: organizer.sh failed")
+    if kept is not None:
+        substitutions.write_bytes(kept)
 
     print(f"Project ready: {project}")
     print("  paths.out and pro_paths.out written")
-    print(f"  programs and results directory recorded in {shorten(config_path())}")
+    print(f"  configuration recorded in {shorten(config_path())}")
     print("  run the pipeline from there")
     return 0
 
@@ -311,13 +317,18 @@ def main(argv: list[str] | None = None) -> int:
         "configure", help="create or reconfigure a project directory"
     )
     configure_parser.add_argument("--pdb", help="PDB structure file")
-    configure_parser.add_argument("--work", help="work directory, outside the repository")
-    configure_parser.add_argument("--results", help="results directory, outside the repository")
+    configure_parser.add_argument(
+        "--results", help="directory for the projects, outside the repository"
+    )
     configure_parser.add_argument("--name", help="project name, default the PDB file stem")
     for key, label, _ in PROGRAMS:
         configure_parser.add_argument(f"--{key}", help=f"absolute path of {label}")
     configure_parser.add_argument(
         "--batch", action="store_true", help="never ask; fail if an answer is missing"
+    )
+    configure_parser.add_argument(
+        "--update", action="store_true",
+        help="renew the scripts and paths of an existing project; its results stay",
     )
     configure_parser.set_defaults(func=configure)
 
