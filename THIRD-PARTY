@@ -11,12 +11,9 @@ distribute. Those are listed at the end for completeness.
 1. VMD Dowser plugin
 --------------------
 
-Files:    source/dowser.tcl
-              The plugin file dowser.tcl. It differs in one line from the file
-              shipped with VMD 1.9.3.
-          source/dowser_beta.tcl
+Files:    source/dowser_beta.tcl
               The plugin file dowser_gui.tcl, MODIFIED by this project: the
-              graphical interface is disabled, so that it runs in text mode.
+              main window is removed, so that it runs in text mode.
 
 Origin:   Dowser plugin, version 1.1, for VMD. Written by Leonardo Trabuco and
           Emma Falck, Theoretical and Computational Biophysics Group,

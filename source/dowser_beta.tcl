@@ -35,317 +35,26 @@ namespace eval ::Dowser::GUI:: {
     variable selectcolor lightsteelblue; # Background color selected listbox elements 
     variable combinedPrefix {combined}
     variable waterFilesCount 0
-    # reset the list of placed waters
-   # if { [winfo exists .dowsercomb] } {
-   #   .dowsercomb.waters.list.list delete 0 end
-   #   return
-   # }
 
   }
   resetGUI
 
 }
 
-
 proc dowser_guii { } { return [eval ::Dowser::GUI::dowser_gui] }
 
 proc ::Dowser::GUI::dowser_gui { } {
 
-#  variable inputPSF
-#  variable inputPDB
-#  variable workDir
-#  variable naType
-#  variable naTerm
   variable processedFile
-#  variable dowserLogFile
   variable forceKeepWaters
-#  variable w
-#
-#  variable nullMolString "none"
   variable currentMol
-#  variable molMenuButtonText
-  trace add variable [namespace current]::currentMol write [namespace code {
-    variable currentMol 
-#    variable molMenuButtonText
-#    if { ! [catch { molinfo $currentMol get name } name ] } {
-#      set molMenuButtonText "$currentMol: $name"
-#    } else {
-#      set molMenuButtonText $currentMol
-#    } 
-# #  } ]
-#  set currentMol $nullMolString
   set currentMol [molinfo top]
   variable usableMolLoaded 1
-#
-#  # If already initialized, just turn on
-#  if { [winfo exists .dowser] } {
-#    wm deiconify $w
-#    return
-#  }
-#  set w [toplevel ".dowser"]
-#  wm title $w "Dowser"
-#  wm resizable $w 0 0
-#
-#  # Add a menu bar
-#  frame $w.menubar -relief raised -bd 2
-#  pack $w.menubar -padx 1 -fill x
-#
-#  menubutton $w.menubar.file -text "File" -underline 0 -menu $w.menubar.file.menu
-#  menubutton $w.menubar.set -text "Settings" -underline 0 -menu $w.menubar.set.menu
-#  menubutton $w.menubar.help -text "Help" -underline 0 -menu $w.menubar.help.menu
-#  # XXX - set menubutton width to avoid truncation in OS X
-#  $w.menubar.file config -width 5
-#  $w.menubar.set config -width 8
-#  $w.menubar.help config -width 5
-#
-#  # File menu
-#  menu $w.menubar.file.menu -tearoff no
-#  $w.menubar.file.menu add command -label "Combine waters..." -command ::Dowser::GUI::combineWaters
-#  $w.menubar.file.menu add command -label "Reset all" -command ::Dowser::GUI::resetGUI
-#
-#  # Settings menu
-#  menu $w.menubar.set.menu -tearoff no
-#  $w.menubar.set.menu add checkbutton -label "Delete intermediate files" -variable [namespace current]::deleteProcFiles
-#  $w.menubar.set.menu add command -label "Dowser options..." -command ::Dowser::GUI::changeDowserOptions
-#
-# # Help menu
-#  menu $w.menubar.help.menu -tearoff no
-#  $w.menubar.help.menu add command -label "About" \
-#    -command {tk_messageBox -type ok -title "About Dowser" \
-#    -message "Dowser plugin"}
-#  $w.menubar.help.menu add command -label "Dowser manual..." \
-#    -command "vmd_open_url $::Dowser::dowserManual"
-#  $w.menubar.help.menu add command -label "Help..." \
-#    -command "vmd_open_url [string trimright [vmdinfo www] /]/plugins/dowser"
-#
-#  pack $w.menubar.file $w.menubar.set -side left
-#  pack $w.menubar.help -side right
-#
-#  set f [frame $w.workdir]
-#  set row 0
-#
-#  grid [label $f.workdirlabel -text "Working directory: "] \
-#    -row $row -column 0 -columnspan 1 -sticky e
-#  grid [entry $f.workdirentry -textvariable [namespace current]::workDir \
-#    -width 35 -relief sunken -justify left -state readonly] \
-#    -row $row -column 1 -columnspan 1 -sticky e
-#  grid [button $f.workdirbutton -text "Choose" -command "::Dowser::GUI::getworkdir"] \
-#    -row $row -column 2 -columnspan 1 -sticky e
-#  incr row
-#
-#  pack $f -side top -padx 0 -pady 5 -expand 1 -fill x
-#
-#  ############## frame for input file preparation #################
-#  labelframe $w.input -bd 2 -relief ridge -text "Process input structure" -padx 1m -pady 1m
-#  
-#  set f [frame $w.input.files]
-#  set row 0
-#
-#  grid [label $f.mollabel -text "Molecule: "] \
-#    -row $row -column 0 -sticky e
-#  grid [menubutton $f.mol -textvar [namespace current]::molMenuButtonText \
-#    -menu $f.mol.menu -relief raised] \
-#    -row $row -column 1 -columnspan 1 -sticky ew
-#  menu $f.mol.menu -tearoff no
-#  incr row
-#  
-#  fill_mol_menu $f.mol.menu
-#  trace add variable ::vmd_initialize_structure write [namespace code "
-#    fill_mol_menu $f.mol.menu
-  # " ]
-
-#
-#  grid [label $f.sellabel -text "Selection: "] \
-#    -row $row -column 0 -sticky e
-#  grid [entry $f.sel -width 30 \
-#    -textvariable [namespace current]::processSelection] \
-#    -row $row -column 1 -columnspan 1 -sticky ew
-#  incr row
-#
-##  grid [label $f.inpdbinlabel -text "Input PDB: "] \
-##    -row $row -column 0 -sticky w
-##  grid [entry $f.inpdbin -width 30 -textvariable ::Dowser::GUI::inputPDB] \
-##    -row $row -column 1 -sticky ew
-##  grid [button $f.inpdbinbutton -text "Browse" \
-##    -command {
-##      set tempfile [tk_getOpenFile]
-##      if {![string equal $tempfile ""]} { set ::Dowser::GUI::inputPDB $tempfile }
-##    }] -row $row -column 2 -sticky w
-##  incr row
-##
-##  grid [label $f.inpsflabel -text "Input PSF (optional): "] \
-##    -row $row -column 0 -sticky e
-##  grid [entry $f.inpsf -width 30 -textvariable ::Dowser::GUI::inputPSF] \
-##    -row $row -column 1 -sticky ew
-##  grid [button $f.inpsfbutton -text "Browse" \
-##    -command {
-##      set tempfile [tk_getOpenFile]
-##      if {![string equal $tempfile ""]} { set ::Dowser::GUI::inputPSF $tempfile }
-##    }] -row $row -column 2 -sticky ew
-##  incr row
-#
-#  grid [label $f.outpdblabel -text "Processed PDB: "] \
-#    -row $row -column 0 -sticky w
-#  grid [entry $f.outpdb -width 30 -textvariable ::Dowser::GUI::processedFile] \
-#    -row $row -column 1 -sticky ew
-#  incr row
-#
-#  grid [checkbutton $f.keepwat -text \
-#    "Force dowser to keep all water molecules present" \
-#    -variable [namespace current]::forceKeepWaters] \
-#    -row $row -column 0 -columnspan 2 -sticky ew -pady 10
 
    # "Force dowser to keep all water molecules present"
    set forceKeepWaters 1
 
-#  grid [button $f.keepwathelp -padx 2 -pady 1 -text "?" \
-#    -command {tk_messageBox -type ok \
-#    -title "Keeping water molecules" -message "This option forces dowser to keep all water molecules without testing their energies."}] \
-#    -row $row -column 2 -sticky w 
-#  incr row
-#
-#  pack $f -side top -padx 0 -pady 5 -expand 1 -fill x
-#
-#  ########### OPTIONS FOR NUCLEIC ACIDS #####################
-#  
-#  labelframe $w.input.na -text "Options for structures with nucleic acids" -labelanchor n -relief sunken -bd 1;# already created
-#
-#  set f [frame $w.input.na.all]
-#  set row 0
-#
-#  grid [label $f.natype -text "Nucleic acid type: "] \
-#    -row $row -column 0 -sticky e
-#  grid [radiobutton $f.natyperna -value "rna" -text "RNA" \
-#    -variable [namespace current]::naType] \
-#    -row $row -column 1 -sticky w
-#  grid [radiobutton $f.natypedna -value "dna" -text "DNA" \
-#    -variable [namespace current]::naType] \
-#    -row $row -column 2 -sticky w
-#  grid [radiobutton $f.natypeauto -value "auto" -text "auto" \
-#    -variable [namespace current]::naType] \
-#    -row $row -column 3 -sticky w
-#  grid [button $f.natypehelp -padx 2 -pady 1 -text "?" \
-#    -command {tk_messageBox -type ok \
-#    -title "Nucleic acid type" -message "The auto option is recommended only for structures without nucleic acids or cases where the structure contains both DNA and RNA."}] \
-#    -row $row -column 4 -sticky w 
-#  incr row
-#  incr row
-#
-#  grid [label $f.naterm -text "Identify strands by: "] \
-#    -row $row -column 0 -sticky e
-#  grid [radiobutton $f.natermchain -value "chain" -text "chain" \
-#    -variable [namespace current]::naTerm] \
-#    -row $row -column 1 -sticky w
-#  grid [radiobutton $f.natermsegname -value "segname" -text "segname" \
-#    -variable [namespace current]::naTerm] \
-#    -row $row -column 2 -sticky w
-#  grid [radiobutton $f.natermfragment -value "fragment" -text "fragment" \
-#    -variable [namespace current]::naTerm] \
-#    -row $row -column 3 -sticky w
-#  incr row 
-#
-#  grid [radiobutton $f.natermautopsf -value "autopsf" -text "autopsf" \
-#    -state disabled -variable [namespace current]::naTerm] \
-#    -row $row -column 1 -sticky w
-#  grid [radiobutton $f.natermauto -value "auto" -text "auto" \
-#    -variable [namespace current]::naTerm] \
-#    -row $row -column 2 -sticky w
-#  grid [button $f.natermhelp -padx 2 -pady 1 -text "?" \
-#    -command {tk_messageBox -type ok \
-#    -title "Method to identify strands" -message "In order to process nucleic acid chain termini, nucleic acid strands have to be identified. The available methods are described in the documentation.\n\nThe recommended way is to have each nucleic acid strand with a different chain or segname identifier and to use the \"chain\" or \"segname\" option, respectively."}] \
-#    -row $row -column 3 -sticky w 
-#  incr row
-#
-#  pack $f -side top -padx 0 -pady 5 -expand 1 -fill x
-#
-#  pack $w.input.na -side top -padx 10 -pady 2 -expand 1 -fill x
-#  
-#  ########### END OF OPTIONS FOR NUCLEIC ACIDS #############
-#
-#  set f [frame $w.input.options]
-#  set row 0
-#
-#  pack $f -side top -padx 0 -pady 5 -expand 1 -fill x
-#
-#  set f [frame $w.input.button]
-#  set row 0
-#
-#  button $f.processbutton -text "Process input structure" \
-#    -command {
-#      ::Dowser::GUI::processInputFile 
-#    }
-#
       ::Dowser::GUI::processInputFile 
-
-
-#  pack $f.processbutton -side bottom -expand 1 -fill x
-#  pack $f -side bottom -expand 1 -fill x
-#
-#  pack $w.input -side top -padx 10 -pady 10 -expand 1 -fill x
-#
-#  ############## frame for job execution #################
-#  labelframe $w.run -bd 2 -relief ridge -text "Run dowser" -padx 1m -pady 1m
-#  
-#  set f [frame $w.run.options]
-#  set row 0
-#
-#  grid [label $f.inputfilelabel -text "Processed PDB file: "] \
-#    -row $row -column 0 -sticky e
-#  grid [entry $f.inputfile -width 30 -textvariable ::Dowser::GUI::processedFile] \
-#    -row $row -column 1 -sticky ew
-#  grid [button $f.inputfilebutton -text "Browse" \
-#    -command {
-#      set tempfile [tk_getOpenFile]
-#      if {![string equal $tempfile ""]} { set ::Dowser::GUI::processedFile $tempfile }
-#    }] -row $row -column 2 -sticky w
-#  incr row
-#
-##  grid [label $f.dowserwatlabel -text "File with placed waters: "] \
-##    -row $row -column 0 -sticky e
-##  grid [entry $f.dowserwat -width 30 -textvariable ::Dowser::GUI::dowserWatFile] \
-##    -row $row -column 1 -sticky ew
-##  incr row
-#
-#  grid [label $f.dowserloglabel -text "Log file: "] \
-#    -row $row -column 0 -sticky e
-#  grid [entry $f.dowserlog -width 30 -textvariable ::Dowser::GUI::dowserLogFile] \
-#    -row $row -column 1 -sticky ew
-#  incr row
-#
-#  pack $f -side top -padx 0 -pady 5 -expand 1 -fill x
-#
-#  set f [frame $w.run.button]
-#  set row 0
-#
-#  button $f.rundowserbutton -text "dowser" \
-#    -command {
-#      #::ExecTool::exec rundowser $::Dowser::GUI::processedFile >>& $::Dowser::GUI::dowserLogFile < /dev/null &
-#      #rundowser_from_gui dowser
-#      ::Dowser::GUI::rundowser_from_gui dowser
-#    }
-#  #pack $f.rundowserbutton -side top -expand 1 -fill x
-#  pack $f.rundowserbutton -side left -expand 1 -fill x
-#
-#  button $f.rundowserxbutton -text "dowserx" \
-#    -command {
-#      #::ExecTool::exec rundowserx $::Dowser::GUI::processedFile >>& $::Dowser::GUI::dowserLogFile < /dev/null &
-#      ::Dowser::GUI::rundowser_from_gui dowserx
-#    }
-#  #pack $f.rundowserxbutton -side top -expand 1 -fill x
-#  pack $f.rundowserxbutton -side left -expand 1 -fill x
-#
-#  button $f.rundowserrepeatbutton -text "dowser-repeat" \
-#    -command {
-#      #::ExecTool::exec rundowser-repeat $::Dowser::GUI::processedFile >>& $::Dowser::GUI::dowserLogFile < /dev/null &
-#      ::Dowser::GUI::rundowser_from_gui dowser-repeat
-#    }
-#  #pack $f.rundowserrepeatbutton -side top -expand 1 -fill x
-#  pack $f.rundowserrepeatbutton -side left -expand 1 -fill x
-#
-#  pack $f -side bottom -expand 1 -fill x -pady 5
-#
-#  pack $w.run -side top -padx 10 -pady 10 -expand 1 -fill x 
-#
 
 }
 
@@ -353,40 +62,14 @@ proc dowser_dow { } { return [eval ::Dowser::GUI::dowser_gui_dow] }
 
 proc ::Dowser::GUI::dowser_gui_dow { } {
 
-#  variable inputPSF
-#  variable inputPDB
-#  variable workDir
-#  variable naType
-#  variable naTerm
   variable processedFile
-#  variable dowserLogFile
   variable forceKeepWaters
-#  variable w
-#
-#  variable nullMolString "none"
   variable currentMol
-#  variable molMenuButtonText
-  trace add variable [namespace current]::currentMol write [namespace code {
-    variable currentMol 
-#    variable molMenuButtonText
-#    if { ! [catch { molinfo $currentMol get name } name ] } {
-#      set molMenuButtonText "$currentMol: $name"
-#    } else {
-#      set molMenuButtonText $currentMol
-#    } 
-# #  } ]
-#  set currentMol $nullMolString
   set currentMol [molinfo top]
   variable usableMolLoaded 1
    # "Force dowser to keep all water molecules present"
    set forceKeepWaters 1
 
-#  button $f.rundowserbutton -text "dowser" \
-#    -command {
-#      #::ExecTool::exec rundowser $::Dowser::GUI::processedFile >>& $::Dowser::GUI::dowserLogFile < /dev/null &
-#      #rundowser_from_gui dowser
-#      ::Dowser::GUI::rundowser_from_gui dowser
-#    }
      ::Dowser::GUI::rundowser_from_gui dowser
 
 }
@@ -395,39 +78,13 @@ proc dowser_dowr { } { return [eval ::Dowser::GUI::dowser_gui_dowr] }
 
 proc ::Dowser::GUI::dowser_gui_dowr { } {
 
-#  variable inputPSF
-#  variable inputPDB
-#  variable workDir
-#  variable naType
-#  variable naTerm
   variable processedFile
-#  variable dowserLogFile
   variable forceKeepWaters
-#  variable w
-#
-#  variable nullMolString "none"
   variable currentMol
-#  variable molMenuButtonText
-  trace add variable [namespace current]::currentMol write [namespace code {
-    variable currentMol 
-#    variable molMenuButtonText
-#    if { ! [catch { molinfo $currentMol get name } name ] } {
-#      set molMenuButtonText "$currentMol: $name"
-#    } else {
-#      set molMenuButtonText $currentMol
-#    } 
-# #  } ]
-#  set currentMol $nullMolString
   set currentMol [molinfo top]
   variable usableMolLoaded 1
    # "Force dowser to keep all water molecules present"
    set forceKeepWaters 1
-
-#  button $f.rundowserrepeatbutton -text "dowser-repeat" \
-#    -command {
-#      #::ExecTool::exec rundowser-repeat $::Dowser::GUI::processedFile >>& $::Dowser::GUI::dowserLogFile < /dev/null &
-#      ::Dowser::GUI::rundowser_from_gui dowser-repeat
-#    }
 
       ::Dowser::GUI::rundowser_from_gui dowser-repeat
 
@@ -437,44 +94,17 @@ proc dowser_dowx { } { return [eval ::Dowser::GUI::dowser_gui_dowx] }
 
 proc ::Dowser::GUI::dowser_gui_dowx { } {
 
-#  variable inputPSF
-#  variable inputPDB
-#  variable workDir
-#  variable naType
-#  variable naTerm
   variable processedFile
-#  variable dowserLogFile
   variable forceKeepWaters
-#  variable w
-#
-#  variable nullMolString "none"
   variable currentMol
-#  variable molMenuButtonText
-  trace add variable [namespace current]::currentMol write [namespace code {
-    variable currentMol 
-#    variable molMenuButtonText
-#    if { ! [catch { molinfo $currentMol get name } name ] } {
-#      set molMenuButtonText "$currentMol: $name"
-#    } else {
-#      set molMenuButtonText $currentMol
-#    } 
-# #  } ]
-#  set currentMol $nullMolString
   set currentMol [molinfo top]
   variable usableMolLoaded 1
    # "Force dowser to keep all water molecules present"
    set forceKeepWaters 1
 
-#  button $f.rundowserxbutton -text "dowserx" \
-#    -command {
-#      #::ExecTool::exec rundowserx $::Dowser::GUI::processedFile >>& $::Dowser::GUI::dowserLogFile < /dev/null &
-#      ::Dowser::GUI::rundowser_from_gui dowserx
-#    }
-
       ::Dowser::GUI::rundowser_from_gui dowserx
 
 }
-
 
 proc ::Dowser::GUI::getworkdir { } {
 
@@ -498,7 +128,6 @@ proc ::Dowser::GUI::changeDowserOptions { } {
   variable dowserSeparation "1.0"
   variable dowserXtalWater "default"
   variable ws
-
 
   # If already initialized, just turn on
   if { [winfo exists .dowserset] } {
@@ -566,7 +195,6 @@ proc ::Dowser::GUI::changeDowserOptions { } {
     -variable [namespace current]::dowserXtalWater] \
     -row $row -column 0 -sticky w
   incr row
-
 
   pack $f -side top -padx 0 -pady 5 -expand 1 -fill x
 
@@ -724,7 +352,6 @@ proc ::Dowser::GUI::rundowser_from_gui { dowser_command } {
 
   set argList [join $argList]
 
-  #puts "DEBUG: ::Dowser::rundowser_wrapper $argList"
   ::Dowser::rundowser_wrapper $argList
 
   # After dowser-repeat, update processedFile
@@ -759,25 +386,8 @@ proc ::Dowser::GUI::fill_mol_menu {name} {
   variable nullMolString
   $name delete 0 end
 
-#  set molList ""
-#  foreach mm [array names ::vmd_initialize_structure] {
-#    if { $::vmd_initialize_structure($mm) != 0} {
-#      lappend molList $mm
-#      $name add radiobutton -variable [namespace current]::currentMol \
-#        -value $mm -label "$mm [molinfo $mm get name]"
-#    }
-#  }
-#
-#  #set if any non-Graphics molecule is loaded
-#  if {[lsearch -exact $molList $currentMol] == -1} {
-#    if {[lsearch -exact $molList [molinfo top]] != -1} {
       set currentMol [molinfo top]
       set usableMolLoaded 1
-#    } else {
-#      set currentMol $nullMolString
-#      set usableMolLoaded  0
-#    }
-#  }
 
 }
 
@@ -914,7 +524,6 @@ proc ::Dowser::GUI::combine_waters_gui {} {
   ::Dowser::combine_waters -psf $combinePSF -pdb $combinePDB -dow $waterFiles -o $combinedPrefix
 
 }
-
 
 # This gets called by VMD the first time the menu is opened.
 proc dowser_tk_cb {} {
