@@ -3,8 +3,6 @@
 BindingInteraction -v1.0.1
 
 @author Carlos Andres Ortiz-Mahecha
-  (email: caraortizmah@gmail.com)
-  (email: caraortizmah@unal.edu.co)
 
 @brief Binding Interaction module
 This module initializes all information necessary to call each script in the pipeline.

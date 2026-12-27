@@ -3,8 +3,6 @@
 BindingInteraction
 
 @author Carlos Andres Ortiz-Mahecha
-  (email: caraortizmah@gmail.com)
-  (email: caraortizmah@unal.edu.co)
 
 @brief Settings module
 This module checks all information necessary to call each computational chemistry software.

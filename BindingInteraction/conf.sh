@@ -3,8 +3,6 @@
 #*************************************
 # The MCH Binding Interaction (MHCBI) pipeline
 # @author Carlos Andres Ortiz-Mahecha
-#  (email: caraortizmah@gmail.com)
-#  (email: caraortizmah@unal.edu.co)
 # @comment:
 #  This is the pipeline configuration through Shell Script, a straightforward way to use it.
 #*************************************

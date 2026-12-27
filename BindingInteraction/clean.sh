@@ -1,6 +1,5 @@
 #!/bin/bash
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #Use before configuring pipeline again or making it a git operation
 
 
