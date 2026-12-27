@@ -95,7 +95,10 @@ cat << EOF > paths.out
 EOF
 
 cp -r "${MHCBI_PATH}/source" .
-cp -r "${MHCBI_PATH}/misc" .
+# The DFTB3 parameters in misc/ are 76.7 MB, and only the FMO stage in GAMESS reads them.
+if ! grep -q "GAMESS path : no-gamess" "${MHCBI_PATH}/pro_paths.log"; then
+  cp -r "${MHCBI_PATH}/misc" .
+fi
 cd source/
 chmod +x *.sh #giving permissions
 chmod +x *.tcl

@@ -117,7 +117,11 @@ if [ -f "$FILE" ]; then
 	mkdir -p ${WORK_NAME}
 	cd ${MHCBI_PATH}
 	cp -r source/ ${WORK_PATH}/${WORK_NAME}
-	cp -r misc/ ${WORK_PATH}/${WORK_NAME}
+	# The DFTB3 parameters in misc/ are 76.7 MB, and only the FMO stage in GAMESS reads them.
+	# After adding GAMESS with setup.sh, configure the project again and they are copied.
+	if ! grep -q "GAMESS path : no-gamess" pro_paths.log; then
+		cp -r misc/ ${WORK_PATH}/${WORK_NAME}
+	fi
 	cp -r paths.sh ${WORK_PATH}/${WORK_NAME}/
 	cd ${WORK_PATH}/${WORK_NAME}/source/
 	chmod +x *.sh #giving permissions
