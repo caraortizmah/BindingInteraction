@@ -87,14 +87,16 @@ The deletion was carried out in 2.2.0, with these differences from the text abov
 then `pyproject.toml` installs the folder as a Python package, which needs this file, and the
 version number is written in it. Four of the five Python modules are deleted, not five.
 
-**`source/select_waters.py`, `source/script_chimera_waters.sh`,`configure` and `Makefile` are kept**, as tools run by
+**`source/select_waters.py` and `source/script_chimera_waters.sh` are kept**, as tools run by
 hand. The first writes the list of waters that `script_editingwaters.sh` reads, and that tool
 is kept too. Their paths and file names have to be edited before use.
 
-**The old installation route is deleted as well**: `config_path` and
-`requirements.txt`. `pyproject.toml` replaces `requirements.txt`. The
-`clean` target would also have deleted every `.arc`, `.out` and `.log` file under the
-repository, including the archive evidence in `test/mopac2016/`.
+**`config_path` and `requirements.txt` are deleted as well.** `./configure` writes
+`config_path` when it runs, and `pyproject.toml` replaces `requirements.txt`.
+
+**`configure` and `Makefile` are kept for now.** Their removal is to be discussed for the next
+release. They are the installation route of 2019, which `./init.sh` replaced in 2020. `make`
+stops with an error since a change of August 2019.
 
 **`setup.py` is already removed**, replaced by `pyproject.toml`.
 

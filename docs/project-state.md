@@ -170,8 +170,9 @@ close 2.2.0. Steps 5 and 7 are moved to later releases.
       has its own release, after the logging
 - [x] 8. Measure the tolerance against the archived MOPAC2016 results. Closed in 2.1.0 without
       a tolerance (ADR 0011)
-- [x] 9. Delete the broken and unreachable files (ADR 0006, Revision 1). Done: 11 files, with
-      `source/dowser.tcl` and the lines that copied it (D30), and the old installation route.
+- [x] 9. Delete the broken and unreachable files (ADR 0006, Revision 1). Done: 9 files, with
+      `source/dowser.tcl` and the lines that copied it (D30), `config_path` and
+      `requirements.txt`. `configure` and `Makefile` stay for now.
       The commented code of `source/dowser_beta.tcl` is removed. The tools run by hand are
       listed in `docs/developers.md`
 - [ ] 9a. Checkpoint: focus audit, documentation, project state
@@ -229,6 +230,8 @@ Closed:
   run stops when Chimera substitutes nothing or when the join of the waters doubles the
   structure. Today both are silent, and only `BindingInteraction.validate` finds them
 - Step 7, after the logging
+- Discuss, then remove: `configure` and `Makefile`, the installation route of 2019, and the window
+  functions of `source/dowser_beta.tcl`, which text mode never calls
 - Convert the remaining text-transforming scripts to Python, one per commit
 
 ### Core and science

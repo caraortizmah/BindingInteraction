@@ -48,8 +48,7 @@ the pipeline. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 - **Files that nothing uses** (ADR 0006, Revision 1): `source/script_H_charges_aux.sh`,
   `source/dowser.tcl`, `BindingInteraction/organizer-sh`, and the Python modules
   `BI_module.py`, `settings.py`, `frontdesk.py` and `compiler.py`. They are in the tag `v2.1.0`
-- **The old installation route**: `config_path` and
-  `requirements.txt`. The installation is `./init.sh` and `pyproject.toml`
+- `config_path` and `requirements.txt`. The installation is `./init.sh` and `pyproject.toml`
 - The commented code of `source/dowser_beta.tcl`, 924 lines before and 533 after. The commands
   that it gives to VMD and Dowser are the same
 
