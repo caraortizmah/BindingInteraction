@@ -273,6 +273,17 @@ Inside the container, get the latest version and run the checks:
 
 To finish, type `exit` and turn Docker off as described under "Security" below.
 
+### Check a new container
+
+After creating a container, or after installing the Python, check that `mhcbi` finds the programs and creates a project in the results directory:
+
+    mhcbi check
+    mhcbi configure --batch --pdb test/1bx2shortened.pdb --name trial
+    ls $MHCBI_RESULTS
+    rm -r $MHCBI_RESULTS/trial
+
+`mhcbi check` ends with `All required programs are present.`, and `ls` shows the folder `trial`. If a folder with that name exists, `mhcbi configure` stops and does not touch it: use another name. This checks the installation and calculates nothing; the short test of `./setup.sh`, option 2, runs the calculations.
+
 ### Projects
 
 `mhcbi configure --pdb structure.pdb` creates the project in the results directory; see "Configuring a project with `mhcbi`" in the [`README`](../README.md). In the container the project is in `$MHCBI_RESULTS`, not in `~/mhcbi-results`, because `~` is the work directory.

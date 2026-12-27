@@ -177,11 +177,11 @@ expansions cannot be changed safely without something that proves the output is 
       and `docs/README.md`. Seven files, not four: the Requirements pair names PROPKA 3.1
       and a MOPAC build with CUDA libraries, and `docs/README.md` sends readers there
       first
-- [ ] 11. The results directory, as ADR 0013 requires. Done: every route copies the DFTB3
+- [x] 11. The results directory, as ADR 0013 requires. Done: every route copies the DFTB3
       parameters, 76.7 MB against 12 to 48 MB of results, only when GAMESS is configured
       (D43). `mhcbi configure` creates a project in the results directory, which
       `docker/README.md` mounts (D38), and does not touch an existing one without `--update`.
-      Open: confirm it in a container created with the new command. The copies of the
+      Confirmed on 2026-12-27 in a container created with the new command. The copies of the
       pipeline's own scripts, 0.65 MB, stay until 3.0.0, when Python replaces those scripts
 - [ ] 12. The test harness must be able to fail. Done: abnormal endings are no longer counted
       as passes, stage 3 no longer reports a complete run as incomplete, and
