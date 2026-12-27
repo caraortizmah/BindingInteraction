@@ -53,7 +53,6 @@ cp ../../source/checkst.sh .
 cp ../../source/del_waters.sh .
 cp ../../source/dowser_beta.tcl .
 cp ../../source/dowser_loops_script.sh .
-cp ../../source/dowser.tcl .
 cp ../../source/prepare_st1.tcl .
 cp ../../source/restore_residue_ids.sh .
 cp ../../source/prepare_st2.tcl .
