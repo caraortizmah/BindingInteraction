@@ -6,9 +6,10 @@ and source/get_propaths.sh, which keep working until 3.0.0 (ADR 0013).
 Three rules it follows that those scripts did not:
 
 - It never writes inside the repository. Everything it creates goes under the work
-  directory the user chooses.
-- It is repeatable. Every answer can be given on the command line, and the answers are
-  recorded in mhcbi.json in the project directory, so a second run needs no typing.
+  directory the user chooses, except its own configuration file.
+- It is repeatable. Every answer can be given on the command line. The program paths and the
+  results directory are recorded once for each user, in ~/.config/mhcbi.json, so the next
+  project does not ask for them.
 - It expands ~ and $HOME. The shell scripts read paths with `read`, which does not, so a
   user who typed $HOME/mhcbi-work got a directory named literally $HOME.
 
@@ -58,12 +59,17 @@ PROGRAM_NAMES = {
     "chimera": ("chimera", "/opt/chimera/bin/chimera"),
 }
 NO_GAMESS = "no-gamess"
-CONFIG_NAME = "mhcbi.json"
 
 
 def resolve(value: str) -> Path:
     """Expand ~ and environment variables, then make the path absolute."""
     return Path(os.path.expandvars(os.path.expanduser(value.strip()))).absolute()
+
+
+def shorten(path: str | Path) -> str:
+    """Write the home directory as ~, so that the user name is not shown. resolve undoes it."""
+    home = Path.home()
+    return f"~/{Path(path).relative_to(home)}" if Path(path).is_relative_to(home) else str(path)
 
 
 def ask(prompt: str, default: str = "") -> str:
@@ -90,6 +96,26 @@ def find_program(name: str) -> str:
 def repository_root() -> Path:
     """The clone this module was imported from. Read only."""
     return Path(__file__).resolve().parent.parent
+
+
+def config_path() -> Path:
+    """The configuration file of the user (ADR 0013)."""
+    return Path.home() / ".config" / "mhcbi.json"
+
+
+def read_config() -> dict:
+    path = config_path()
+    return json.loads(path.read_text()) if path.is_file() else {}
+
+
+def outside(repository: Path, path: Path, what: str) -> Path:
+    """Refuse a directory inside the clone."""
+    if path == repository or repository in path.parents:
+        raise SystemExit(
+            f"mhcbi: the {what} directory is inside the repository: {path}\n"
+            "       Choose a directory outside it, so a run cannot delete the clone."
+        )
+    return path
 
 
 def write_paths_out(target: Path, values: list[str]) -> None:
@@ -167,12 +193,9 @@ def program_version(path: Path, key: str) -> str:
 
 def check(args: argparse.Namespace) -> int:
     """Report each required program as found or missing, with its version."""
-    recorded: dict[str, str] = {}
-    project = resolve(args.project) if args.project else Path.cwd()
-    config_file = project / CONFIG_NAME
-    if config_file.is_file():
-        recorded = json.loads(config_file.read_text()).get("programs", {})
-        print(f"Using the programs recorded in {config_file}\n")
+    recorded = read_config().get("programs", {})
+    if recorded:
+        print(f"Using the programs recorded in {shorten(config_path())}\n")
 
     missing = []
     print(f"{'Program':<14}{'Status':<10}{'Version':<12}Path")
@@ -211,11 +234,7 @@ def configure(args: argparse.Namespace) -> int:
 
     work_root = resolve(args.work or (not args.batch and ask(
         "Work directory", str(Path.home() / "mhcbi-work"))) or str(Path.home() / "mhcbi-work"))
-    if work_root == repository or repository in work_root.parents:
-        raise SystemExit(
-            f"mhcbi: the work directory is inside the repository: {work_root}\n"
-            "       Choose a directory outside it, so a run cannot delete the clone."
-        )
+    outside(repository, work_root, "work")
 
     pdb = resolve(args.pdb or (not args.batch and ask("PDB structure file")) or "")
     if not pdb.is_file():
@@ -224,12 +243,22 @@ def configure(args: argparse.Namespace) -> int:
     name = args.name or (not args.batch and ask("Project name", pdb.stem)) or pdb.stem
     project = work_root / name
 
-    saved: dict = {}
-    config_file = project / CONFIG_NAME
-    if config_file.is_file():
-        saved = json.loads(config_file.read_text()).get("programs", {})
+    saved = read_config()
+    programs = collect_programs(args, saved.get("programs", {}))
+    default_results = str(Path.home() / "mhcbi-results")
+    results = outside(repository, resolve(
+        args.results or saved.get("results")
+        or (not args.batch and ask("Results directory", default_results)) or default_results
+    ), "results")
 
-    programs = collect_programs(args, saved)
+    config_path().parent.mkdir(parents=True, exist_ok=True)
+    config_path().write_text(json.dumps(
+        {
+            "programs": {key: shorten(value) for key, value in programs.items()},
+            "results": shorten(results),
+        },
+        indent=2,
+    ) + "\n")
 
     for directory in ("optimizations", "mutations", "calculations", "fmo-calculations"):
         (project / directory).mkdir(parents=True, exist_ok=True)
@@ -257,17 +286,6 @@ def configure(args: argparse.Namespace) -> int:
         [programs[key] for key in PROGRAM_ORDER],
     )
 
-    config_file.write_text(json.dumps(
-        {
-            "repository": str(repository),
-            "pdb": str(pdb),
-            "work": str(work_root),
-            "name": name,
-            "programs": programs,
-        },
-        indent=2,
-    ) + "\n")
-
     shutil.copy2(project / "source" / "organizer.sh", project / "organizer.sh")
     result = subprocess.run(
         ["bash", "organizer.sh"], cwd=project, text=True, capture_output=True
@@ -277,8 +295,9 @@ def configure(args: argparse.Namespace) -> int:
         raise SystemExit("mhcbi: organizer.sh failed")
 
     print(f"Project ready: {project}")
-    print(f"  paths.out, pro_paths.out and {CONFIG_NAME} written")
-    print(f"  run the pipeline from there")
+    print("  paths.out and pro_paths.out written")
+    print(f"  programs and results directory recorded in {shorten(config_path())}")
+    print("  run the pipeline from there")
     return 0
 
 
@@ -293,6 +312,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     configure_parser.add_argument("--pdb", help="PDB structure file")
     configure_parser.add_argument("--work", help="work directory, outside the repository")
+    configure_parser.add_argument("--results", help="results directory, outside the repository")
     configure_parser.add_argument("--name", help="project name, default the PDB file stem")
     for key, label, _ in PROGRAMS:
         configure_parser.add_argument(f"--{key}", help=f"absolute path of {label}")
@@ -303,9 +323,6 @@ def main(argv: list[str] | None = None) -> int:
 
     check_parser = sub.add_parser(
         "check", help="report each required program as found or missing, with version"
-    )
-    check_parser.add_argument(
-        "--project", help=f"project directory holding {CONFIG_NAME}; default the current one"
     )
     for key, label, _ in PROGRAMS:
         check_parser.add_argument(f"--{key}", help=f"absolute path of {label}")

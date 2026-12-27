@@ -6,6 +6,7 @@ there and expect their neighbours beside them. `misc/` is different: it holds th
 A project configured without GAMESS never reads it, so it is not copied.
 """
 
+import json
 from pathlib import Path
 
 import pytest
@@ -23,6 +24,15 @@ def executable(directory: Path, name: str) -> Path:
     path = directory / name
     path.write_text("#!/bin/sh\nexit 0\n")
     path.chmod(0o755)
+    return path
+
+
+@pytest.fixture(autouse=True)
+def home(tmp_path, monkeypatch):
+    """A home directory of its own, so no test reads or writes the real configuration."""
+    path = tmp_path / "home"
+    path.mkdir()
+    monkeypatch.setenv("HOME", str(path))
     return path
 
 
@@ -48,7 +58,7 @@ def programs(tmp_path):
     return {name: str(executable(bin_dir, name)) for name in REQUIRED}
 
 
-def configure(tmp_path, programs, gamess=None):
+def configure(tmp_path, programs, gamess=None, name="project", results=None):
     structure = tmp_path / "molecule.pdb"
     structure.write_text("ATOM      1  N   ALA A   1      0.000   0.000   0.000\n")
     work = tmp_path / "work"
@@ -56,14 +66,16 @@ def configure(tmp_path, programs, gamess=None):
         "configure", "--batch",
         "--pdb", str(structure),
         "--work", str(work),
-        "--name", "project",
+        "--name", name,
     ]
-    for name, path in programs.items():
-        arguments += [f"--{name}", path]
+    for program, path in programs.items():
+        arguments += [f"--{program}", path]
     if gamess:
         arguments += ["--gamess", gamess]
+    if results:
+        arguments += ["--results", str(results)]
     assert mhcbi.main(arguments) == 0
-    return work / "project"
+    return work / name
 
 
 def test_the_pipeline_scripts_are_copied_into_the_project(tmp_path, repository, programs):
@@ -117,3 +129,55 @@ def test_configure_without_the_pipeline_scripts_says_what_to_do(tmp_path, monkey
     with pytest.raises(SystemExit, match="pip install -e"):
         configure(tmp_path, programs)
     assert not (tmp_path / "work").exists()
+
+
+def recorded(home):
+    return json.loads((home / ".config" / "mhcbi.json").read_text())
+
+
+def test_a_second_project_needs_no_program_path(tmp_path, repository, programs, monkeypatch):
+    """The configuration belongs to the user, not to the project (ADR 0013)."""
+    first = configure(tmp_path, programs)
+    monkeypatch.setattr(mhcbi, "PROGRAM_NAMES", {key: () for key in mhcbi.PROGRAM_ORDER})
+    second = configure(tmp_path, {}, name="second")
+    assert (second / "pro_paths.out").read_text() == (first / "pro_paths.out").read_text()
+    assert not (first / "mhcbi.json").exists()
+
+
+def test_a_path_given_again_replaces_the_recorded_one(tmp_path, repository, programs, home):
+    configure(tmp_path, programs)
+    other = str(executable(tmp_path / "bin", "mopac-new"))
+    configure(tmp_path, {"mopac": other})
+    assert recorded(home)["programs"] == {**programs, "mopac": other, "gamess": "no-gamess"}
+
+
+def test_the_results_directory_is_recorded_and_kept(tmp_path, repository, programs, home):
+    configure(tmp_path, programs)
+    assert recorded(home)["results"] == "~/mhcbi-results"
+    configure(tmp_path, programs, results=tmp_path / "elsewhere")
+    configure(tmp_path, programs)
+    assert recorded(home)["results"] == str(tmp_path / "elsewhere")
+
+
+def test_the_results_directory_may_not_be_inside_the_clone(tmp_path, repository, programs, home):
+    with pytest.raises(SystemExit, match="results directory is inside the repository"):
+        configure(tmp_path, programs, results=repository / "results")
+    assert not (tmp_path / "work").exists()
+    assert not (home / ".config" / "mhcbi.json").exists()
+
+
+def test_check_reads_the_configuration_of_the_user(tmp_path, repository, programs, monkeypatch, capsys):
+    configure(tmp_path, programs)
+    monkeypatch.setattr(mhcbi, "PROGRAM_NAMES", {key: () for key in mhcbi.PROGRAM_ORDER})
+    assert mhcbi.main(["check"]) == 0
+    assert programs["mopac"] in capsys.readouterr().out
+
+
+def test_the_configuration_does_not_show_the_home_directory(tmp_path, repository, home):
+    """A path under the home directory shows the user name. It is written with ~, and the
+    next project still finds the program."""
+    inside = {name: str(executable(home, name)) for name in REQUIRED}
+    configure(tmp_path, inside)
+    assert str(home) not in (home / ".config" / "mhcbi.json").read_text()
+    project = configure(tmp_path, {}, name="second")
+    assert f"1 :{inside['mopac']}\n" in (project / "pro_paths.out").read_text()

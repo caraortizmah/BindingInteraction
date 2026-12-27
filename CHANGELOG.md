@@ -33,9 +33,7 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
   project's work is written outside the clone and outside the installation, configuration
   is one JSON file for each user, and the container is optional and encouraged with results
   written to the host. Part of this layout was already implemented in
-  `BindingInteraction/mhcbi.py` while the question was recorded as open. One part of the
-  record is not in the code yet: `mhcbi configure` writes one configuration file for each
-  project, without the results directory
+  `BindingInteraction/mhcbi.py` while the question was recorded as open
 - `BindingInteraction/validate.py` and `test/test_structural.py`, the structural checks of
   ADR 0011 written as something runnable. Three checks kept apart: one run is internally
   consistent, which needs no reference and so survives the replacement of the reference
@@ -46,6 +44,12 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Changed
 
+- **The configuration of `mhcbi` belongs to the user, not to the project** (ADR 0013). The
+  program paths and the results directory are recorded once in `~/.config/mhcbi.json`, so the
+  next project does not ask for them. Paths under the home directory are written with `~`, so
+  the file does not show the user name. `--results` is new and refuses a directory inside the
+  clone. `mhcbi.json` in each project and `mhcbi check --project` are removed. The results
+  directory is only recorded for now; nothing is written there yet
 - **`mhcbi` finds the programs under the names they are installed with.** It looked on `PATH`
   for `propka` and `babel`, while PROPKA 3 installs `propka3` and Open Babel 3 installs
   `obabel`. It now looks for those first, and for MOPAC and Chimera also where the image of

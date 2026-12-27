@@ -2,9 +2,8 @@
 
 Status: accepted
 Date: 2026-12-26
-Revised: 2026-12-27. `mhcbi configure` does not follow this record in one point: it writes one
-configuration file for each project, without the default results directory. Part I step 1
-brings the code to the record.
+Revised: 2026-12-27. The configuration file is `~/.config/mhcbi.json`. Paths under the home
+directory are written with `~`. Until this date the code wrote one file for each project.
 
 Closes open question 24. Extends ADR 0002, which chose Python for tooling and kept Bash for
 the science scripts, and ADR 0007, which put the chemistry programs in a locally built
