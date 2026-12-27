@@ -137,18 +137,14 @@ the stages one by one. `mhcbi configure` prints these commands when it ends.
 For further information read all documentation available in the `docs` folder.
 [`docs/project-state.md`](docs/project-state.md) records where the project stands and the
 decisions in force; [`docs/adr/`](docs/adr/) records why each one was taken.
+[`docs/developers.md`](docs/developers.md) is for changing the code: how to check a change and
+try it in the container.
 
 ### Additional handling
 
 The image in [`docker/`](docker/README.md) is the environment of 2.1.0. It is built from
 the pinned current versions listed below, and it is the environment both test systems were
 run in for this release. It is the supported way to get the external programs.
-
-An Ubuntu 20.04 [virtual machine](http://www.fidic.org.co/pagina/MHCBI.zip) was published
-with the 2020 release, carrying the programs of that time already installed: MOPAC2016,
-Open Babel 2, PROPKA 3.1 and the VMD and Chimera versions of that period. It was last
-checked in 2020, it has had no maintenance since, and the link is currently unreachable.
-It is removed from this document in 2.2.0.
 
 ## Requirements
 

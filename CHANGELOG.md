@@ -9,8 +9,8 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
 ## [Unreleased]
 
 Work towards 2.2.0. Done: the installer and the results directory, the test-harness defects
-and the new reference sets. Open: a Python module called by the pipeline, the unreachable
-files, and the removal of the unreachable virtual-machine link from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
+and the new reference sets. Open: a Python module called by the pipeline and the unreachable
+files. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Added
 
@@ -22,6 +22,8 @@ files, and the removal of the unreachable virtual-machine link from the README. 
   `MANIFIEST.in`, misspelled and never read, is removed. `setup.py` and `setup.cfg` are also
   removed: they declared version 1.0.1 against the current 2.1.0, a universal Python 2 and
   3 wheel, and an entry point of their own
+- `docs/developers.md`, how to check a change on the host, get it in the container, run a real
+  calculation and compare its structures
 - `test/test_harness.py`, checks on the test harness itself. `source/tester.sh` calls no
   external program, so a whole run is fabricated from empty files in the shape a real run
   leaves behind, with MOPAC's banner written into the outputs. Three of its four checks
@@ -56,6 +58,8 @@ files, and the removal of the unreachable virtual-machine link from the README. 
   moving them, and git ignores the copies, so `git pull` and `pytest` work where it ran.
   `./clean.sh` removes the copies. After `git pull`, run `./init.sh` again to renew them
 - `mhcbi configure` ends with the commands that run the project
+- The Ubuntu 20.04 virtual machine of the 2020 release is removed from the README. Its link is
+  unreachable, and the image of `docker/` replaces it
 - **The pipeline test works outside the installation**, in `~/mhcbi-test` or in the directory
   given in `MHCBI_TEST`. It worked in `test/workdir_test` and left files beside the scripts.
   `test/test_pipeline_test.py` checks where it writes and that results are deleted only after
