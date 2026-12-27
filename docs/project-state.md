@@ -149,8 +149,8 @@ expansions cannot be changed safely without something that proves the output is 
       stands beside `./init.sh` rather than in place of it. The test working directory moves
       outside the clone, and results go to the user's results directory. Done: the
       programs are found under their installed names, and a plain `pip install` says that the
-      clone is needed; configuration is one JSON file for each user (D40). Open: the test
-      working directory
+      clone is needed; configuration is one JSON file for each user (D40); the test works in
+      `~/mhcbi-test`. Open: one real run of the test from its new directory
 - [x] 2. `mhcbi check`: reports each of the five required programs as found or missing, with
       version. It finds the installed names, and the paths of the image
 - [x] 3. Offline tests: `BindingInteraction/validate.py` and `test/test_structural.py`.
@@ -182,9 +182,11 @@ expansions cannot be changed safely without something that proves the output is 
       to 48 MB of results. The parameter set is already conditional on GAMESS (D43); this
       step ends the copying of the scripts and adds the second mount, so that
       results land in the results directory instead of being moved there afterwards.
-      `docker/README.md` is updated in the same step. The default directories of `mhcbi` change
-      with it: in the container `~` is the work directory, so the default is now a second
-      `mhcbi-work` inside the first
+      `docker/README.md` is updated in the same step. The names of the directories
+      are defaults and not a rule: `docker run` is to state them in `MHCBI_WORK` and
+      `MHCBI_RESULTS`, and `mhcbi` to take its defaults from there. Today the default in
+      the container is a second `mhcbi-work` inside the first, because `~` is the work
+      directory there
 - [ ] 12. The test harness must be able to fail. Done: abnormal endings are no longer counted
       as passes, stage 3 no longer reports a complete run as incomplete, and
       `test_mhcbi.sh` removes only the chosen variant, after asking. Open: MOPAC prints

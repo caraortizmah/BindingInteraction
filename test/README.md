@@ -45,6 +45,14 @@ The `MHCBI pipeline` has two tests, each built from a PDB structure:
 
 They differ in size: 47 residues in the short test and 178 in the straight test, which also holds 76 crystallographic waters.
 
+## Where the test works
+
+The test is started from `./setup.sh`, option 2. It works in `~/mhcbi-test`, with one folder for each of the two tests, and writes nothing inside the installation. To use another directory, give its full path:
+
+    MHCBI_TEST=/full/path ./setup.sh
+
+If a folder has results from a previous test, the script asks before deleting them.
+
 ## The reference sets and the current structures
 
 `si_short` and `si_straight` hold the structures produced in 2020, under the software of

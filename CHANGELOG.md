@@ -44,6 +44,10 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Changed
 
+- **The pipeline test works outside the installation**, in `~/mhcbi-test` or in the directory
+  given in `MHCBI_TEST`. It worked in `test/workdir_test` and left files beside the scripts.
+  `test/test_pipeline_test.py` checks where it writes and that results are deleted only after
+  a yes, with stand-ins for the calculations
 - **The configuration of `mhcbi` belongs to the user, not to the project** (ADR 0013). The
   program paths and the results directory are recorded once in `~/.config/mhcbi.json`, so the
   next project does not ask for them. Paths under the home directory are written with `~`, so
