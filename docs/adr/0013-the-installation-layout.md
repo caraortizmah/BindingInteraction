@@ -7,6 +7,10 @@ directory are written with `~`. Until this date the code wrote one file for each
 The copies of the scripts stay until 3.0.0, not only until the layout changes: they are
 0.65 MB, and removing them means rewriting 38 copy lines in 17 scripts, 41 in `organizer.sh`
 and every call between them, in scripts that Python will replace.
+A project is created directly in the results directory. The work directory holds the clone, the
+installation and the output of the tests. The names of the directories are defaults and not
+fixed: `docker run` mounts them and states the results directory in `MHCBI_RESULTS`. An existing
+project is changed only when the user asks for it.
 
 Closes open question 24. Extends ADR 0002, which chose Python for tooling and kept Bash for
 the science scripts, and ADR 0007, which put the chemistry programs in a locally built

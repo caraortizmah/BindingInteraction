@@ -48,12 +48,18 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
   given in `MHCBI_TEST`. It worked in `test/workdir_test` and left files beside the scripts.
   `test/test_pipeline_test.py` checks where it writes and that results are deleted only after
   a yes, with stand-ins for the calculations
+- **`mhcbi configure` creates a project in the results directory**, so nothing is moved after
+  a run. The directory comes from `--results`, then `MHCBI_RESULTS`, then the recorded one.
+  `--work` is removed. `docker/README.md` mounts the results directory and states it in
+  `MHCBI_RESULTS`; a container created before has to be created again
+- **`mhcbi configure` does not touch an existing project**, unless `--update` is given. It
+  replaced the substitution list of the user, `mutations/listm.log`, with the example.
+  `--update` renews the scripts and paths and keeps the list and the results
 - **The configuration of `mhcbi` belongs to the user, not to the project** (ADR 0013). The
   program paths and the results directory are recorded once in `~/.config/mhcbi.json`, so the
   next project does not ask for them. Paths under the home directory are written with `~`, so
   the file does not show the user name. `--results` is new and refuses a directory inside the
-  clone. `mhcbi.json` in each project and `mhcbi check --project` are removed. The results
-  directory is only recorded for now; nothing is written there yet
+  clone. `mhcbi.json` in each project and `mhcbi check --project` are removed
 - **`mhcbi` finds the programs under the names they are installed with.** It looked on `PATH`
   for `propka` and `babel`, while PROPKA 3 installs `propka3` and Open Babel 3 installs
   `obabel`. It now looks for those first, and for MOPAC and Chimera also where the image of

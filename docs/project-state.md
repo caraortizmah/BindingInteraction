@@ -125,7 +125,7 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 | D35 | The structural check is three checks, not one: one run is internally consistent, a run against a reference set, and the coordinate formats. The first needs no reference and so survives the replacement of the reference sets. Only the second takes a reference directory | - |
 | D36 | The Python package installs the Python and nothing else. `pip install`, and in time PyPI, delivers the modules and the `mhcbi` command; the shell pipeline is installed by `./init.sh` from a clone | 0013 |
 | D37 | `./init.sh` is kept and keeps working. Every script it installs is reused. The release in which it is gone is 3.0.0 | 0013 |
-| D38 | Three host directories with fixed meanings: `~/mhcbi-docker` for the VMD and Chimera installers, `~/mhcbi-work` for the clone and the installation, and a results directory of the user's choosing, `~/mhcbi-results` by default. Each is offered as a default inside the container | 0013 |
+| D38 | Three host directories: `~/mhcbi-docker` for the VMD and Chimera installers, `~/mhcbi-work` for the clone and the installation, and `~/mhcbi-results` for the projects, each created there directly. The names are defaults and not a rule. `docker run` mounts the last two and states the results directory in `MHCBI_RESULTS` | 0013 |
 | D39 | A project's work is written outside the clone and outside the installation. Results are generated data and do not belong where code lives | 0013 |
 | D40 | Configuration is one JSON file for each user, holding the five program paths and the default results directory, reconfigurable at any time. `paths.out` and `pro_paths.out` are still generated into the project in the legacy format | 0013 |
 | D41 | The container is optional and encouraged. Results are written to the host so that they survive it; a test is the exception | 0013 |
@@ -179,14 +179,10 @@ expansions cannot be changed safely without something that proves the output is 
       first
 - [ ] 11. The results directory, as ADR 0013 requires. Done: every route copies the DFTB3
       parameters, 76.7 MB against 12 to 48 MB of results, only when GAMESS is configured
-      (D43). Open: the second mount, so that results land in the results directory instead of
-      being moved there afterwards. The copies of the pipeline's own scripts, 0.65 MB, stay
-      until 3.0.0, when Python replaces those scripts.
-      `docker/README.md` is updated in the same step. The names of the directories
-      are defaults and not a rule: `docker run` is to state them in `MHCBI_WORK` and
-      `MHCBI_RESULTS`, and `mhcbi` to take its defaults from there. Today the default in
-      the container is a second `mhcbi-work` inside the first, because `~` is the work
-      directory there
+      (D43). `mhcbi configure` creates a project in the results directory, which
+      `docker/README.md` mounts (D38), and does not touch an existing one without `--update`.
+      Open: confirm it in a container created with the new command. The copies of the
+      pipeline's own scripts, 0.65 MB, stay until 3.0.0, when Python replaces those scripts
 - [ ] 12. The test harness must be able to fail. Done: abnormal endings are no longer counted
       as passes, stage 3 no longer reports a complete run as incomplete, and
       `test_mhcbi.sh` removes only the chosen variant, after asking. Open: MOPAC prints

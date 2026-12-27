@@ -202,16 +202,25 @@ An **image** is the installed system, made once by `docker build`. A **container
 
 ### First time: create the container
 
-Create the work directory first. If it does not exist, Docker creates it owned by root:
+Create two directories first. If they do not exist, Docker creates them owned by root:
 
-    mkdir -p ~/mhcbi-work
+    mkdir -p ~/mhcbi-work ~/mhcbi-results
+
+| Directory | What it holds |
+| --- | --- |
+| Work, `~/mhcbi-work` | Clones, installations, the Python environment and the output of the tests |
+| Results, `~/mhcbi-results` | The projects, one folder for each |
+
+The names are only defaults. Any other name works, if it is changed in every line below.
 
 Then create the container and open it:
 
     docker run -it --name mhcbi \
       --user $(id -u):$(id -g) \
       -e HOME=$HOME/mhcbi-work \
+      -e MHCBI_RESULTS=$HOME/mhcbi-results \
       -v $HOME/mhcbi-work:$HOME/mhcbi-work \
+      -v $HOME/mhcbi-results:$HOME/mhcbi-results \
       -w $HOME/mhcbi-work \
       mhcbi:dev bash
 
@@ -221,15 +230,18 @@ Then create the container and open it:
 | `-it` | Give an interactive terminal |
 | `--name mhcbi` | Name the container, so that it can be opened again |
 | `--user $(id -u):$(id -g)` | Work as the current user. Files written to the host belong to that user, not to root |
-| `-e HOME=...` | Give the programs a home directory they can write to |
+| `-e HOME=...` | Give the programs a home directory they can write to. Inside the container, `~` is the work directory |
+| `-e MHCBI_RESULTS=...` | Tell `mhcbi` where to create the projects |
 | `-v HOST:CONTAINER` | Make a host directory visible inside the container. Nothing else of the host is visible |
 | `-w ...` | Start in that directory |
 | `mhcbi:dev` | The image to use |
 | `bash` | The program to start: a terminal |
 
-The work directory has the same absolute path inside and outside the container, because `paths.out` stores absolute paths. The prompt may show `I have no name!`. This is harmless: the user number has no name inside the container.
+Both directories have the same absolute path inside and outside the container, because `paths.out` stores absolute paths. The prompt may show `I have no name!`. This is harmless: the user number has no name inside the container.
 
-**Keep results in the work directory.** Files there are on the host and remain. Files written anywhere else exist only inside the container and are lost when it is removed.
+**Keep everything in these two directories.** Files there are on the host and remain. Files written anywhere else exist only inside the container and are lost when it is removed.
+
+A container that was created without the results directory cannot be changed. Remove it with `docker rm mhcbi` and create it again with the command above. Nothing in the work directory is lost.
 
 ### First time: clone the repository and install the Python
 
@@ -261,6 +273,12 @@ Inside the container, get the latest version and run the checks:
 
 To finish, type `exit` and turn Docker off as described under "Security" below.
 
+### Projects
+
+`mhcbi configure --pdb structure.pdb` creates the project in the results directory; see "Configuring a project with `mhcbi`" in the [`README`](../README.md). In the container the project is in `$MHCBI_RESULTS`, not in `~/mhcbi-results`, because `~` is the work directory.
+
+With `./pre-run.sh`, give the full path of the results directory when it asks for the to-do work path. `echo $MHCBI_RESULTS` shows it.
+
 ### Other commands
 
 | Action | Command |
@@ -271,7 +289,7 @@ To finish, type `exit` and turn Docker off as described under "Security" below.
 
 `docker run` is used once for each name. If it reports that the name is already in use, the container exists: open it with `docker start -ai mhcbi`.
 
-For a single task, replace `--name mhcbi` with `--rm`. The container is then removed automatically on `exit`, so it is not in `docker ps -a` afterwards and cannot be opened again. The image and the work directory remain.
+For a single task, replace `--name mhcbi` with `--rm`. The container is then removed automatically on `exit`, so it is not in `docker ps -a` afterwards and cannot be opened again. The image and the two directories remain.
 
 Do not publish ports with `-p`: the pipeline has no network service.
 

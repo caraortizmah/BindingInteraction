@@ -110,6 +110,23 @@ Follow the instructions which appear while executing every step:
     2. Configure folders and directories for the user project.
     3. Run pipeline on user project.
 
+### Configuring a project with `mhcbi`
+
+The Python command `mhcbi` does the configuration of `./pre-run.sh`, steps 1 and 2, from a
+clone. Install it as [`test/README.md`](test/README.md) explains, then:
+
+    $ mhcbi check
+    $ mhcbi configure --pdb structure.pdb
+
+The project is created in the results directory, `~/mhcbi-results` by default, or the one
+given with `--results`. The program paths are recorded, so the next project does not ask for
+them. An existing project is not touched, unless `--update` is given: it renews the scripts
+and paths and keeps the substitution list and the results. To run the project:
+
+    $ cd ~/mhcbi-results/structure
+    $ cp source/run.sh .
+    $ ./run.sh
+
 ## Notepadding
 
 For further information read all documentation available in the `docs` folder.
