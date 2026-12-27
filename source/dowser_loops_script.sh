@@ -1,6 +1,5 @@
 #!/bin/bash
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 
 arg="$1"
 VMD="$2"
@@ -62,42 +61,17 @@ do
   #${VMD} -dispdev text -e prepare_st.tcl > output_"$iter".log
   #vmd -dispdev text -e prepare_st.tcl > output_"$iter".log #manual mode
 
-  #${BABEL} -j -ipdb processed-for-dowser.pdb -ipdb placed_waters_1.pdb ... -ipdb placed_waters_n.pdb -opdb step"$iter".pdb
-  #babel -j -ipdb processed-for-dowser.pdb -ipdb placed_waters_1.pdb ... -ipdb placed_waters_n.pdb -opdb step"$iter".pdb #manual mode
 
-  version_babel=$(${BABEL} -V)
-  ver_babel=$(echo "$version_babel" | awk '{print $3}' | cut -d'.' -f1)
+  for i in `ls placed_waters_* 2>/dev/null` #suppressing error message if placed_waters is not found at the beginning of dowser operation
+  do
+    if [ $(wc -l "$i" | awk '{print $1}') -gt 1 ] #if file is not empty it has more than 1 line
+    then
+      k=$k" "$i
+    fi
+  done
 
-
-  if [ "$ver_babel" -ge "3" ]; then #if babel version is greater or equal to 3...
-
-    for i in `ls placed_waters_* 2>/dev/null` #suppressing error message if placed_waters is not found at the beginning of dowser operation
-    do
-      if [ $(wc -l "$i" | awk '{print $1}') -gt 1 ] #if file is not empty it has more than 1 line
-      then
-        k=$k" "$i
-      fi
-    done
-
-    ${BABEL} processed-for-dowser.pdb ${k} -O step_"$iter".pdb -j
-    ./restore_residue_ids.sh step_"$iter".pdb processed-for-dowser.pdb ${k} #restoring the chain identifiers and residue numbers that Open Babel rewrites when it joins
-    #babel -processed-for-dowser.pdb $k -opdb step_"$iter".pdb #manual mode
-
-  else
-
-    for i in `ls placed_waters_* 2>/dev/null`
-    do
-      if [ $(wc -l "$i" | awk '{print $1}') -gt 1 ]
-      then
-        k=$k" -ipdb "$i
-      fi
-    done
-
-    ${BABEL} -j -ipdb processed-for-dowser.pdb ${k} -opdb step_"$iter".pdb
-    ./restore_residue_ids.sh step_"$iter".pdb processed-for-dowser.pdb ${k} #restoring the chain identifiers and residue numbers that Open Babel rewrites when it joins
-    #babel -j -ipdb processed-for-dowser.pdb $k -opdb step_"$iter".pdb #manual mode
-
-  fi
+  ${BABEL} processed-for-dowser.pdb ${k} -O step_"$iter".pdb -j
+  ./restore_residue_ids.sh step_"$iter".pdb processed-for-dowser.pdb ${k} #restoring the chain identifiers and residue numbers that Open Babel rewrites when it joins
 
   for var_1 in $(grep -n "DRAIN AWAY EXTERNAL DOWSER WATERS" output_"$iter".log | cut -d ":" -f1 | tail -2 2>/dev/null) #suppressing error message if there is not a match in output#.log
   do
