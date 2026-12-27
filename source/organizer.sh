@@ -48,7 +48,7 @@ cp ../source/part3.sh .
 mkdir -p source
 cd source/
 cp ../../source/addH.sh .
-cp ../../source/arc_to_pdb.sh .
+cp "${MHCBI_PATH}/BindingInteraction/structure.py" .
 cp ../../source/checkst.sh .
 cp ../../source/del_waters.sh .
 cp ../../source/dowser_beta.tcl .
