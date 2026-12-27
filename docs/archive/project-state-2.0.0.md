@@ -7,6 +7,8 @@ Corrected: 2026-12-26. The archive carries both optimisation marks. The section 
 appear in the archive. Reading the file atom by atom shows otherwise, and the marks record
 which atoms the published calculation was free to move, so the error hid information about
 the method rather than a detail of the format.
+Corrected: 2026-12-27. The known limitations said that no `.arc` or `.mop` file is committed.
+The tag `v2.0.0` holds one of each, in `test/mopac2016/`.
 
 This document records what MHCBI 2.0.0 was, what environment it ran in, and what was
 measured about it before the 2026 upgrade began. It is written after the fact, from the
@@ -179,8 +181,8 @@ not an improvement.
 ## Known limitations at 2.0.0
 
 - The test checks only that files and folders exist. It never compares a number.
-- No `.arc` or `.mop` file is committed, so the archive-reading scripts have nothing to be
-  tested against from the repository alone.
+- One `.arc` and one `.mop` are committed, in `test/mopac2016/`, added with this report. The
+  archive-reading scripts have nothing else to be tested against from the repository alone.
 - The version was inconsistent: README said 2.0.0, `setup.py` said 1.0.1.
 - The Python modules in `BindingInteraction/` are unreachable, and `settings.py` would
   raise `NameError` if it were ever called.

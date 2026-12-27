@@ -58,7 +58,7 @@ described in the papers above.
 
 The `MHCBI` pipeline automates the binding-energy methodology for MHC-like systems, which
 needs several replications to estimate a receptor-ligand interaction. It is an open-source
-tool under the AGPL-3.0 licence and is meant to be adapted, modified or used according to
+tool under the AGPL-3.0-or-later licence and is meant to be adapted, modified or used according to
 the needs of whoever runs it.
 
 ## Installing
@@ -163,7 +163,7 @@ Versions as pinned in the Docker image and verified in 2.1.0.
   PROPKA 3.1 did not; see
   [ADR 0010](docs/adr/0010-propka-version-and-the-protonation-of-his-p-12.md)
 
-* Python 3
+* Python 3.11 or later, for the `mhcbi` command
 
     Optional, for stage 4, which is out of scope in this release
 
@@ -182,7 +182,7 @@ pipeline are recorded in [`THIRD-PARTY`](THIRD-PARTY).
 
 ## Licence
 
-AGPL-3.0. Components distributed with the pipeline that are not its own work, such as the
+AGPL-3.0-or-later. Components distributed with the pipeline that are not its own work, such as the
 VMD Dowser plugin files and the DFTB3 3OB parameter set, are listed in
 [`THIRD-PARTY`](THIRD-PARTY) and are not covered by that licence.
 

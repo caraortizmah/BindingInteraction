@@ -16,7 +16,8 @@ the corresponding reference set. Composition only: how many atoms of each elemen
 | Test | Heavy atoms, C N O S | Hydrogens |
 | --- | --- | --- |
 | 3oxsstraight, all nine | identical to 2020 | 2 fewer on the complex and the receptor, equal on the ligand |
-| 1bx2shortened, noW and P02_2A, six files | identical to 2020 | 1 more on the complex and the ligand, equal on the receptor |
+| 1bx2shortened, noW, three files | identical to 2020 | 1 more on the complex and the ligand, equal on the receptor |
+| 1bx2shortened, P02_2A, three files | identical to 2020 | equal on all three: the substitution replaces HIS 12, the residue whose protonation differs |
 
 `complex = receptor + ligand` holds exactly, for every element, in both tests and in both
 the 2020 and the 2026 structures.

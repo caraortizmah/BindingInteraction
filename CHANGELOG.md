@@ -18,7 +18,9 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 - `pyproject.toml`. The Python installs with `pip install -e .`, which puts `mhcbi` on the
   path and makes `BindingInteraction` importable without help. The modules use the standard
   library alone, so pip installs no dependencies; the pipeline's own requirements are the
-  five external programs, which pip does not install. `setup.py` and `setup.cfg` are
+  five external programs, which pip does not install. Python 3.11 or later is required, as
+  ADR 0002 states. The version is written once, in `BindingInteraction/__init__.py`.
+  `MANIFIEST.in`, misspelled and never read, is removed. `setup.py` and `setup.cfg` are also
   removed: they declared version 1.0.1 against the current 2.1.0, a universal Python 2 and
   3 wheel, and an entry point of their own
 - `test/test_harness.py`, checks on the test harness itself. `source/tester.sh` calls no
@@ -31,8 +33,9 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
   project's work is written outside the clone and outside the installation, configuration
   is one JSON file for each user, and the container is optional and encouraged with results
   written to the host. Part of this layout was already implemented in
-  `BindingInteraction/mhcbi.py` while the question was recorded as open; the record now
-  matches the code
+  `BindingInteraction/mhcbi.py` while the question was recorded as open. One part of the
+  record is not in the code yet: `mhcbi configure` writes one configuration file for each
+  project, without the results directory
 - `BindingInteraction/validate.py` and `test/test_structural.py`, the structural checks of
   ADR 0011 written as something runnable. Three checks kept apart: one run is internally
   consistent, which needs no reference and so survives the replacement of the reference
@@ -43,12 +46,20 @@ from the README. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
 ### Changed
 
+- The licence is stated as AGPL-3.0-or-later. The 2.1.0 records said AGPL-3.0 without saying
+  whether later versions apply
+- The records of 2026-12-26 are audited and corrected. In `test/structural-comparison.md`,
+  the additional hydrogen of the short test is in noW only, not in P02. In
+  `test/mopac2016/README.md`, the energy difference is no longer explained by a different
+  local minimum, because the calculation is a single point. The two archive reports carry a
+  dated correction
 - The three test files no longer insert the repository root into `sys.path`. They import
   the installed package, so the suite runs from any directory
 - **The test harness counted the failures among the passes.** `source/tester.sh` searched
   its outputs for `NORMALLY`, which is also inside `ABNORMALLY`, so a job that ended
   abnormally was counted once as passed and once as failed. It now searches for
-  `ENDED NORMALLY`, which matches the one banner and cannot match the other
+  `ENDED NORMALLY`, which matches the one banner and cannot match the other. A geometry that
+  MOPAC refuses still prints that banner and is still counted as passed
 - **Stage 3 reported a complete run as incomplete.** It compared the number of substituted
   structures with the number of final PDB files. Each structure yields three files, the
   complex, the receptor and the ligand, so the two counts could never be equal and every

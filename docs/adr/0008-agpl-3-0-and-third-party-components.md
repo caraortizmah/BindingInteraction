@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-24
 Revised: 2026-12-24. The image is built locally and not distributed. The Tcl files come from the VMD Dowser plugin, not from the Dowser program
+Revised: 2026-12-27. The licence is AGPL-3.0 or any later version, `AGPL-3.0-or-later`. The record did not say whether later versions apply
 
 ## Context
 
@@ -37,7 +38,7 @@ reproduced.
 
 ## Decision
 
-The licence becomes **AGPL-3.0**, replacing GPL-3.0. The change applies to the code of this
+The licence becomes **AGPL-3.0, or any later version**, replacing GPL-3.0. The change applies to the code of this
 project and to nothing else.
 
 A `THIRD-PARTY` file records every component that is not the work of this project, its

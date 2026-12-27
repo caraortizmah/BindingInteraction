@@ -2,10 +2,12 @@
 
 Date: 2026-12-26
 Released: 2.1.0, tagged `v2.1.0` over the legacy state `v2.0.0`.
+Corrected: 2026-12-27. Steps 2 and 4 were listed under the steps completed in this cycle.
+They were not completed.
 
 This report records what the 2.1.0 cycle was: the state it started from, the claim it
 carries, the plan it completed, the decisions it discharged and the questions it closed.
-It is kept unchanged. `docs/project-state.md` holds only what is still to be done.
+It is kept unchanged, apart from dated corrections. `docs/project-state.md` holds only what is still to be done.
 
 **What 2.0.0 was, in detail, is recorded in `docs/archive/project-state-2.0.0.md`.** That
 report holds the environment that last worked, the versions, the file formats as actually
@@ -108,7 +110,9 @@ here, and produces the list of what seven years broke (D29).
 - [x] A3. Fix only what the environment broke. Update the decisions and documents from what
       A2 revealed, before any structural work begins
 
-### Part I steps completed in this cycle
+### Part I steps 2, 4 and 8 at the end of this cycle
+
+Step 8 is closed. Steps 2 and 4 were begun and stay open in `docs/project-state.md`.
 
 - [ ] 2. `mhcbi check`: reports each of the five required programs as found or missing, with
       version
@@ -118,7 +122,7 @@ here, and produces the list of what seven years broke (D29).
       a tolerance: the quantity has no meaning across a change of program generation. The
       measurement was made and is recorded in ADR 0011 and `test/structural-comparison.md`
 
-The remaining Part I steps are 2.2.0 work and stay in `docs/project-state.md`.
+The open Part I steps are 2.2.0 work and stay in `docs/project-state.md`.
 
 ## Decisions discharged by this cycle
 

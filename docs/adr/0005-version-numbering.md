@@ -8,6 +8,8 @@ the external programs is new, which is the Docker image. The departure from sema
 versioning described below therefore applies to the releases that follow, not to this one.
 The requirement that the README describe the installation clearly is met by its Installing
 section.
+Revised: 2026-12-27. The one place where the version is written is `__version__` in
+`BindingInteraction/__init__.py`. `pyproject.toml` reads it from there.
 
 ## Context
 

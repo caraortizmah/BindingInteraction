@@ -1,8 +1,9 @@
 # MHCBI project state
 
-Date: 2026-12-26
+Date: 2026-12-27
 Checkpoint: 2.1.0 released and tagged `v2.1.0`. The pipeline runs again on current
-software. This file now holds only what is still to be done.
+software. The records of 2026-12-26 were audited on 2026-12-27. This file holds the
+decisions in force and the Part I steps.
 
 ## How to resume
 
@@ -25,10 +26,10 @@ reference sets are replaced by structures from the current pipeline, and the tes
 defects are fixed. Python replacing the shell is 3.0.0, because it breaks the commands the
 publications describe (ADR 0012, D34).
 
-The facts the remaining work is sized against, measured at 2.0.0 and still true: 57 scripts
+The facts the remaining work is sized against, measured at 2.0.0: 57 scripts
 in `source/`, of which 24 transform text only; 358 unquoted expansions and 29 shellcheck
 errors; one script that does not parse; 18 code files unreachable from the real entry
-points. The full measurement is in `docs/archive/project-state-2.1.0.md`.
+points, of which `setup.py` has since been removed. The full measurement is in `docs/archive/project-state-2.1.0.md`.
 
 ## Target
 
@@ -116,12 +117,12 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 | D19 | Stage 4, GAMESS and FMO, is out of scope for 2.1.0. The code is preserved unchanged | - |
 | D20 | The eight unreachable Bash scripts are tools invoked by hand. They are kept and documented. The broken and unreachable files are deleted only after 2.1.0 proves the pipeline runs without them | 0006 |
 | D24 | Facio is an engineering tool, not part of the science. It is replaceable and places no constraint on the design | - |
-| D26 | The licence becomes AGPL-3.0. Third-party components are recorded in `THIRD-PARTY` and are not covered by it | 0008 |
+| D26 | The licence becomes AGPL-3.0, or any later version (`AGPL-3.0-or-later`). Third-party components are recorded in `THIRD-PARTY` and are not covered by it | 0008 |
 | D27 | The Tcl files `dowser.tcl` and `dowser_beta.tcl` come from the VMD Dowser plugin, under the University of Illinois Open Source License. The Dowser program is separate and is cited; no licence statement accompanies it. Replacing it is a later goal | 0008 |
 | D28 | Programming is delegated. Architecture, decisions and scientific judgement are not | - |
 | D34 | 2.1.0 carries one claim, that the pipeline runs again, and changes nothing about how it is invoked. The layout, the Python modules in use and the replaced reference sets are 2.2.0; Python replacing the shell is 3.0.0 | 0012 |
 | D33 | Validation is structural. The test checks that the pipeline builds the molecules the manual describes and that the composition matches the reference. Energies are not compared across program generations | 0011 |
-| D35 | The structural check is three checks, not one: one run is internally consistent, a run against a reference set, and the coordinate formats. The first needs no reference and so survives the replacement of the reference sets. Only the second takes a reference directory | 0011 |
+| D35 | The structural check is three checks, not one: one run is internally consistent, a run against a reference set, and the coordinate formats. The first needs no reference and so survives the replacement of the reference sets. Only the second takes a reference directory | - |
 | D36 | The Python package installs the Python and nothing else. `pip install`, and in time PyPI, delivers the modules and the `mhcbi` command; the shell pipeline is installed by `./init.sh` from a clone | 0013 |
 | D37 | `./init.sh` is kept and keeps working. Every script it installs is reused. The release in which it is gone is 3.0.0 | 0013 |
 | D38 | Three host directories with fixed meanings: `~/mhcbi-docker` for the VMD and Chimera installers, `~/mhcbi-work` for the clone and the installation, and a results directory of the user's choosing, `~/mhcbi-results` by default. Each is offered as a default inside the container | 0013 |
@@ -130,31 +131,44 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 | D41 | The container is optional and encouraged. Results are written to the host so that they survive it; a test is the exception | 0013 |
 | D42 | The Python grows beside the shell and takes functions from it one at a time. Shell is converted where there is a reason, and left alone where there is not | 0013 |
 | D43 | The DFTB3 3OB parameter set is copied into a project only when GAMESS is configured. Only the FMO stage reads it, and it is 76.7 MB against 12 to 48 MB of results | 0013 |
-| D44 | A MOPAC step is counted as passed on `ENDED NORMALLY`. The bare word `NORMALLY` is also inside `ABNORMALLY`, so searching for it counted every abnormal ending among the passes as well | 0011 |
-| D45 | `tester.sh` is tested against a fabricated run rather than a calculated one. It calls no external program, so a run can be built from empty files in the right shape. A complete calculation costs hours; the fabricated one costs a tenth of a second | 0011 |
-| D46 | Packaging is `pyproject.toml` with setuptools. `setup.py` and `setup.cfg` are removed: they declared version 1.0.1, a universal Python 2 and 3 wheel, and an entry point of their own, and two packaging files that disagree is a trap. The installed command is `mhcbi` | 0013 |
+| D44 | A MOPAC step is counted as passed on `ENDED NORMALLY`. The bare word `NORMALLY` is also inside `ABNORMALLY`, so searching for it counted every abnormal ending among the passes as well. MOPAC prints the same banner when it refuses a geometry, so the banner is not sufficient: step 12 adds the test for the `.arc` | - |
+| D45 | `tester.sh` is tested against a fabricated run rather than a calculated one. It calls no external program, so a run can be built from empty files in the right shape. A complete calculation costs hours; the fabricated one costs a tenth of a second | - |
+| D46 | Packaging is `pyproject.toml` with setuptools. `setup.py` and `setup.cfg` are removed: they declared version 1.0.1, a universal Python 2 and 3 wheel, and an entry point of their own, and two packaging files that disagree is a trap. The installed command is `mhcbi` | - |
 | D32 | PROPKA 3.5.1 is used, and its protonation assignment is accepted where it differs from PROPKA 3.1. The difference is documented, not removed. Reproducing a published number exactly requires PROPKA 3.1 | 0010 |
 | D31 | The chain identifiers and residue numbers are restored after the Open Babel join, by `source/restore_residue_ids.sh`. Open Babel 3 rewrites both, which breaks the substitutions without reporting an error | 0009 |
 | D30 | `source/dowser.tcl` is removed in Part I step 9, after the legacy pipeline has run. The pipeline copies this file but never loads it: VMD provides its own. `source/dowser_beta.tcl` stays, with its licence | 0008 |
 
 ## Plan
 
-The remaining Part I steps, all of them 2.2.0 work. Order matters: tests before the quoting
-sweep, because 358 unquoted expansions cannot be changed safely without something that
-proves the output is unchanged.
+The Part I steps. Every step stays in this list, and a ticked one is finished. The open
+ones are 2.2.0 work. Order matters: tests before the quoting sweep, because 358 unquoted
+expansions cannot be changed safely without something that proves the output is unchanged.
 
 - [ ] 1. `mhcbi` installer in Python 3, to the layout of ADR 0013: does not modify the
       clone, repeatable, writes the existing `paths.out` and `pro_paths.out` unchanged, and
       stands beside `./init.sh` rather than in place of it. The test working directory moves
-      outside the clone, and results go to the user's results directory
+      outside the clone, and results go to the user's results directory. Three gaps are known:
+      - configuration is one JSON file for each project and does not hold the results
+        directory; ADR 0013 and D40 ask for one for each user that does
+      - `mhcbi` looks on `PATH` for `propka` and `babel`, but the programs are installed as
+        `propka3` and `obabel`, so they are found only when their paths are given
+      - `mhcbi configure` works after `pip install -e .` and fails after a plain
+        `pip install`, because `source/` comes from the clone
+- [ ] 2. `mhcbi check`: reports each of the five required programs as found or missing, with
+      version. Written; it is finished when it finds the installed names listed in step 1
 - [x] 3. Offline tests: `BindingInteraction/validate.py` and `test/test_structural.py`.
       Heavy atoms and residues conserved, complex = receptor + ligand, the substitution
       applied where the mutation list names it, and the three coordinate forms
+- [ ] 4. `structure.py` plus one converted script. The module handles the 9, 12 and 13 field
+      forms, the `PROT` segment identifier (D22) and the partial charges (D21), and
+      `validate.py` reads through it. No script of the pipeline calls it yet
 - [ ] 5. Quoting and `set -u` across the remaining Bash; validation lives in Python
-- [ ] 6. Licence change to AGPL-3.0, `THIRD-PARTY`, and the packaging minimum:
+- [x] 6. Licence change to AGPL-3.0, `THIRD-PARTY`, and the packaging minimum:
       `pyproject.toml`, one version number
 - [ ] 7. Reconcile the scripts with actual practice: BFGS for hydrogen optimisation, `1SCF`
       for partial optimisations (D17)
+- [x] 8. Measure the tolerance against the archived MOPAC2016 results. Closed in 2.1.0 without
+      a tolerance (ADR 0011)
 - [ ] 9. Delete the broken and unreachable files, now that the pipeline has been proven to
       run without them (ADR 0006). Separate commit. This includes `source/dowser.tcl` and the
       lines that copy it in `part1.sh`, `organizer.sh` and `organizer-sh` (D30)
@@ -172,14 +186,16 @@ proves the output is unchanged.
       step ends the copying of the scripts and adds the second mount, so that
       results land in the results directory instead of being moved there afterwards.
       `docker/README.md` is updated in the same step
-- [ ] 12. The test harness must be able to fail. `tester.sh` counts `JOB ENDED NORMALLY`,
-      which MOPAC prints even when it refuses the geometry; test for the `.arc` instead.
-      `test_mhcbi.sh` begins with `rm -rf workdir_test`, which deletes the other variant's
-      results; each variant needs its own directory and a run must refuse to delete one in
-      use. `tester.sh` also reports stage 3 incomplete although everything downstream is
-      correct
+- [ ] 12. The test harness must be able to fail. Done: abnormal endings are no longer counted
+      as passes, stage 3 no longer reports a complete run as incomplete, and
+      `test_mhcbi.sh` removes only the chosen variant, after asking. Open: MOPAC prints
+      `JOB ENDED NORMALLY` even when it refuses the geometry, and `tester.sh` counts that as
+      passed. Test for the `.arc` of each job instead
 - [ ] 13. Replace `test/si_short` and `test/si_straight` with the structures of the current
-      runs, justified by `test/structural-comparison.md`
+      runs, justified by `test/structural-comparison.md`. The 2026 runs produced no `.inp`, so
+      this replaces the 9 `.pdb` in each folder but not the 9 GAMESS FMO `.inp`, which were
+      built from the 2020 structures. After it the two no longer describe the same
+      structures, and `test/README.md` must say so
 - [ ] 14. Remove e-mail addresses and personal information from every script header, and
       remove the Open Babel 2 branches, which are untested and unsupported
 
@@ -198,7 +214,6 @@ Closed:
 
 ### First task after the release, small and not urgent
 
-- Standard installation directory instead of the current folder-based layout
 - Name the two pipeline options formally once a second implementation exists
 
 ### First for the next release
@@ -208,10 +223,6 @@ Closed:
 
 ### Core and science
 
-- Regenerating the reference structures of `test/si_short` and `test/si_straight` with the
-  current software, as a deliberate decision with its own record. Now that the pipeline is
-  known to run on current programs, moving the reference forward is a choice rather than a
-  risk. Not done while the 2020 set is still the evidence that the method reproduces
 - Stage 4, GAMESS and FMO. Preserved unchanged in 2.1.0, reviewed later. It was already
   unconfigured at 2.0.0 and its difficulty is unchanged, so nothing is lost by deferring it
 - Replacing Facio with an open-source fragmentation tool. Facio is an engineering step, not
@@ -237,10 +248,9 @@ Closed:
 ### Engineering
 
 - CI on Python 3.11 through 3.14, which is what keeps the version range honest
-- Replace `setup.py` with `pyproject.toml` fully, hashed lock file
+- Hashed lock file
 - Mutation testing of the new Python code
 - Fix the `Makefile` (the `script` target is indented with spaces) or remove it
-- `MANIFIEST.in` is misspelled and therefore ignored by setuptools
 
 ### Hardening
 
