@@ -83,3 +83,22 @@ work, so do not use them in the main clone:**
 `git restore .` undoes the changes in tracked files. `git clean -n` lists the untracked files
 that `git clean -f` deletes: read the list first. Ignored files, the Python environment and
 the results are kept.
+
+## Tools run by hand
+
+The pipeline does not call these scripts of `source/`. They are kept because they are useful
+on their own (ADR 0006). Most of them hold file names or program paths of the 1BX2 system or
+of 2020: read a script, and edit those lines, before running it.
+
+| Script | What it does | Edit first |
+| --- | --- | --- |
+| `mut_arc_to_pdb.sh` | converts every `.arc` of the folder to `.pdb` | - |
+| `script_addH.sh` | adds hydrogens with MOPAC to every `.pdb` of the folder | MOPAC path |
+| `select_waters.py` | writes `list_waters.pdb`, the waters within 8 A of the peptide. Runs inside Chimera | folder, file name, residues |
+| `script_editingwaters.sh` | keeps in a structure only the waters of `list_waters.pdb` | - |
+| `script_chimera_waters.sh` | runs the two above, one after the other | Chimera path, file names |
+| `script_ed_inp.sh` | writes the single-point inputs of complex, receptor and ligand | file names |
+| `script_sps_opt.sh` | prepares and runs the single points of the original structure, with `script_ed_inp.sh` | MOPAC path, file names |
+| `script_single_points.sh` | prepares and runs the single points in every `mutation_*` folder, with `script_editing_inputs.sh` | MOPAC path, file names |
+| `exec_test_fmo.sh` | converts every `.arc` to `.pdb`, two folders deep, with `script_arc_to_pdb.sh` | - |
+| `exec_dftb_to_inps.sh` | turns every GAMESS `.inp`, two folders deep, into an FMO-DFTB3 input, with `dftb_infomaker.sh` and `script_dftb_inp.sh` | the call to `dftb_infomaker.sh`, which needs the path of `misc/` |
