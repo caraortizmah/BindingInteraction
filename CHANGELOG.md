@@ -8,7 +8,7 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
 
 ## [Unreleased]
 
-Work towards 2.2.0. Done: the installer and the results directory, the test-harness defects
+Work towards 2.2.0. Done: the installer and the results directory, the test-harness defects,
 the new reference sets, and the deletion of the unused files. Open: a Python module called by
 the pipeline. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
 
