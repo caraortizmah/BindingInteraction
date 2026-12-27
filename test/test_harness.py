@@ -12,6 +12,8 @@ What it pins:
 - a run reports a failure when a file is missing, so the harness is able to fail
 - an output that ended abnormally is counted among the failures and not among the
   passes, which the word NORMALLY inside ABNORMALLY used to prevent
+- a job passes only with its archive: MOPAC prints the normal banner also when it
+  refuses the geometry, and then writes no .arc
 - stage 3 compares three final structures for each substituted one, so a complete run
   is not reported as incomplete
 """
@@ -32,9 +34,6 @@ VARIANTS = ("noW", "P02_2A", "P06_2A")
 SUBSTITUTIONS = ("P02", "P06")
 NORMAL = "          *  JOB ENDED NORMALLY  *\n"
 ABNORMAL = "          *  JOB ENDED ABNORMALLY  *\n"
-
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
 
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
@@ -124,6 +123,8 @@ def verdicts(report: str) -> dict:
 
 def test_a_complete_run_reports_no_failure(run):
     report = run_tester(run)
+    assert "Total results passed ...  19" in report, report
+    assert "Total results failed ...  0" in report, report
     wrong = {k: v for k, v in verdicts(report).items() if v != "passed"}
     assert not wrong, f"{wrong}\n\n{report}"
 
@@ -143,6 +144,21 @@ def test_an_abnormal_ending_is_counted_as_a_failure(run):
     report = run_tester(run)
     assert "Total results passed ...  18" in report, report
     assert "Total results failed ...  1" in report, report
+
+
+@pytest.mark.parametrize("text", [
+    pytest.param(NORMAL, id="ended normally, as with a refused geometry"),
+    pytest.param("", id="stopped in the middle"),
+])
+def test_a_job_without_its_archive_is_a_failure(run, text):
+    """MOPAC writes the .arc last, and only for a calculation that it finished."""
+    output = run / "calculations" / "noW_charged" / "complex_noW" / "comp_final_noW.out"
+    output.write_text(text)
+    output.with_suffix(".arc").unlink()
+    report = run_tester(run)
+    assert "Total results passed ...  18" in report, report
+    assert "Total results failed ...  1" in report, report
+    assert "comp_final_noW.out: failed" in report, report
 
 
 def test_the_harness_reports_a_missing_file(run):

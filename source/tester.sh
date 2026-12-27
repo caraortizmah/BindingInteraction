@@ -1,6 +1,5 @@
 #!/bin/bash
 #Author: Carlos Andres Ortiz Mahecha
-#caraortizmah@gmail.com
 #@comment:
 #This is a tester for the whole pipeline in the running stage, using preliminary information in the test folder
 
@@ -327,26 +326,25 @@ echo "****** MHCBI says: ******"
 echo "  Explicitly scanning"
 echo " "
 
-# The word NORMALLY is also inside ABNORMALLY, so a search for it counted every
-# abnormal ending among the passes as well. ENDED NORMALLY matches the one banner
-# and cannot match the other.
-grep "ENDED NORMALLY" */*/*.out
-grep "ENDED NORMALLY" */*/*/*.out
+# A job passed when MOPAC ended normally and wrote its archive. The banner alone is not
+# enough: MOPAC also prints it when it refuses the geometry, and then writes no .arc.
+# The word NORMALLY is also inside ABNORMALLY, so the search is for ENDED NORMALLY.
+let passed=0
+let failed=0
+for output in */*/*.out */*/*/*.out
+do
+  [ -e "$output" ] || continue
+  if grep -q "ENDED NORMALLY" "$output" && [ -e "${output%.out}.arc" ]; then
+    echo "${output}: passed"
+    let passed=passed+1
+  else
+    echo "${output}: failed"
+    let failed=failed+1
+  fi
+done
 
-let subtotal1=$(grep "ENDED NORMALLY" */*/*.out | wc -l)
-let subtotal2=$(grep "ENDED NORMALLY" */*/*/*.out | wc -l)
-
-let total=$(($subtotal1+$subtotal2))
-echo -e "Total results passed ... \e[1;32m $total \e[0m"
-
-grep "ABNORMALLY" */*/*.out
-grep "ABNORMALLY" */*/*/*.out
-
-let subtotal1=$(grep "ABNORMALLY" */*/*.out | wc -l)
-let subtotal2=$(grep "ABNORMALLY" */*/*/*.out | wc -l)
-
-let total=$(($subtotal1+$subtotal2))
-echo -e "Total results failed ... \e[1;31m $total \e[0m"
+echo -e "Total results passed ... \e[1;32m $passed \e[0m"
+echo -e "Total results failed ... \e[1;31m $failed \e[0m"
 
 echo ""
 echo "Resume finished"
