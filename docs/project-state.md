@@ -164,9 +164,10 @@ are done except 5 and 7, which are moved to later releases.
       which is removed. Confirmed on 2026-12-28 with a real short test in the container:
       19 jobs passed, 0 failed, the composition matches the reference set, and the file it
       wrote is identical to the one the former script wrote
-- [ ] 5. Quoting and `set -u` across the remaining Bash; validation lives in Python. **Not in
-      2.2.0, to be discussed again**: Python will replace many of these scripts, and the work
-      done on them would be removed again
+- [ ] 5. Quoting and `set -u` across the remaining Bash; validation lives in Python.
+      **Decided 2026-12-28: no longer a step of its own.** Python will delete many of these
+      scripts, so quoting them would be work removed again. Each release quotes what it keeps,
+      and the remainder belongs to the release that retires the shell
 - [x] 6. Licence change to AGPL-3.0, `THIRD-PARTY`, and the packaging minimum:
       `pyproject.toml`, one version number
 - [ ] 7. Reconcile the scripts with actual practice: BFGS for hydrogen optimisation, `1SCF`
@@ -245,18 +246,47 @@ Closed:
   functions of `source/dowser_beta.tcl`, which text mode never calls
 - Convert the remaining text-transforming scripts to Python, one per commit
 
+### The science path, planned 2026-12-28
+
+A plan for the pipeline itself, not for the code around it. The order is settled; which
+release each part lands in is not, and depends on a pending revision of ADR 0012.
+
+1. **A predicted complex as an alternative starting structure**, for systems with no crystal.
+   Boltz-2, structure only: its affinity prediction was trained on small drug-like molecules,
+   while the ligand here is a peptide, and the binding energy comes from the quantum
+   chemistry anyway. Conversion from mmCIF with a library that preserves chain identifiers and
+   residue numbers, never with Open Babel (ADR 0009). An acceptance gate on confidence,
+   composition and chain integrity before anything downstream runs.
+2. **A substitution option that needs no licence**, beside the Chimera rotamer swap: a
+   side-chain packer, with the classic path staying the default (D4). The bar is low, because
+   the 2 A sphere optimisation follows.
+3. **Register awareness for MHC class II.** The groove is open at both ends, so only a
+   nine-residue core sits inside and its position has to be inferred. A predicted class II
+   complex can carry a plausible but wrong register, and a substitution at an anchor may move
+   the preferred core, in which case the binding energy answers a conditional question.
+4. **Triage before the quantum chemistry**, to choose which variants are worth computing. The
+   first use is a cross-check against variants already computed, not a filter.
+5. **Water placement without Dowser**, which is the only reason VMD and the Tcl layer are
+   still required.
+
+How each of the first three is accepted: the same variants through both routes, structures
+compared first, then the binding energies, and for predicted structures the ranking before the
+absolute values. A model trained on the computed binding energies would be a separate package,
+not part of this pipeline.
+
 ### Core and science
 
 - Stage 4, GAMESS and FMO. Preserved unchanged in 2.1.0, reviewed later. It was already
   unconfigured at 2.0.0 and its difficulty is unchanged, so nothing is lost by deferring it
 - Replacing Facio with an open-source fragmentation tool. Facio is an engineering step, not
   science, so replacing it does not affect results (D24)
-- Structure prediction (Boltz, ESM) as an alternative source of structures, added as an
-  option beside the crystal-structure path, never replacing it until reproduced
-- Replacing the Chimera rotamer swap with predicted structures per sequence, which would
-  retire the last Python 2.7 dependency. A scientific change, not a technical one
-- Whether machine-learned affinity and semi-empirical binding energy should be compared,
-  and what that comparison would mean
+- Replacing Dowser, which would also retire VMD and the last Tcl in the pipeline. A change of
+  what is computed, so it carries its own release whichever route is taken
+- A model trained on the binding energies this pipeline produces. It belongs in a package of
+  its own, as the other repositories of this workflow are
+- Whether machine-learned affinity and semi-empirical binding energy should be compared, and
+  what that comparison would mean. Partly answered by the cross-check of the science path
+  above; the fast score is used for triage, never as a result
 
 ### Engineering and packaging
 
