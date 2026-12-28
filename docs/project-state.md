@@ -159,7 +159,9 @@ The Part I steps. Every step stays in this list, and a ticked one is finished. S
 - [x] 4. `structure.py` plus one converted script. The module handles the 9, 12 and 13 field
       forms, the `PROT` segment identifier (D22) and the partial charges (D21), and
       `validate.py` reads through it. Done: `part3.sh` runs it in place of `arc_to_pdb.sh`,
-      with an identical file
+      which is removed. Confirmed on 2026-12-28 with a real short test in the container:
+      19 jobs passed, 0 failed, the composition matches the reference set, and the file it
+      wrote is identical to the one the former script wrote
 - [ ] 5. Quoting and `set -u` across the remaining Bash; validation lives in Python. **Not in
       2.2.0, to be discussed again**: Python will replace many of these scripts, and the work
       done on them would be removed again
