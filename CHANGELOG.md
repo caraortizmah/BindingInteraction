@@ -8,9 +8,21 @@ with one documented departure recorded in `docs/adr/0005-version-numbering.md`.
 
 ## [Unreleased]
 
-Work towards 2.2.0. Done: the installer and the results directory, the test-harness defects,
-the new reference sets, the deletion of the unused files, and a Python module called by the
-pipeline. Open: the checkpoint. See `docs/adr/0012-the-scope-of-2-1-0-and-what-follows.md`.
+Work towards 2.3.0: an audit of the Python code and its tests by concept, `mhcbi run` and
+`mhcbi test`, a record of what each run leaves behind, and the logging that makes the two
+silent faults visible. The manual grows with every step. See
+`docs/archive/project-state-2.2.0.md` for what 2.2.0 left open.
+
+## [2.2.0] - 2026-12-28
+
+**The pipeline is maintainable, and it computes what it computed before.** Installation and
+configuration are one Python command, a project's results live outside the code, the test
+harness can fail, the reference sets are structures of the current software, and stage 1
+runs its first Python module.
+
+Nothing here changes the method. The shell entry points keep working, so a reader of the
+2020 manual can still follow it. What the cycle was, measured and left open is in
+`docs/archive/project-state-2.2.0.md`.
 
 ### Added
 

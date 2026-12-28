@@ -1,43 +1,49 @@
 # MHCBI project state
 
-Date: 2026-12-27
-Checkpoint: 2.1.0 is released and tagged `v2.1.0`. 2.2.0 is in progress. This file holds the
-decisions in force and the Part I steps.
+Date: 2026-12-28
+Checkpoint: 2.2.0 is released and tagged `v2.2.0`. This file holds the decisions in force
+and the Part I steps. What each finished cycle was is in `docs/archive/`.
 
 ## How to resume
 
-Read `docs/archive/project-state-2.0.0.md` and `docs/archive/project-state-2.1.0.md` first,
-then this file, then the decision records in `docs/adr/`. The plan and the open questions
-are below.
+Read the three reports in `docs/archive/` first, oldest to newest: `project-state-2.0.0.md`
+for the environment that last worked and the measurements of the code,
+`project-state-2.1.0.md` for the return to current software, and `project-state-2.2.0.md`
+for what the pipeline became maintainable with. Then this file, then the decision records
+in `docs/adr/`. The plan and the open questions are below.
+
+To change the code, see `developers.md`.
 
 ## Where we are
 
-**2.1.0 is released.** The five external programs are pinned in a locally built Docker
-image, both test systems run end to end in it, and the structures they produce match the
-2020 reference sets in composition. The one claim of that release is that the pipeline runs
-again; nothing about how it is invoked changed. What the cycle did, what it measured and
-what it discharged is in `docs/archive/project-state-2.1.0.md`, with the evidence in
-`test/structural-comparison.md`.
+**2.2.0 is released.** Installation and configuration are the `mhcbi` command, a project's
+results live outside the code, the test harness can fail, the reference sets are structures
+of the current software, nothing dead is left in the repository, and stage 1 runs its first
+Python module. The method is unchanged, and the shell entry points keep working. What the
+cycle delivered, measured and left open is in `docs/archive/project-state-2.2.0.md`, with
+the structural evidence in `test/structural-comparison.md`.
 
-**2.2.0 is the work below.** It is additive: the shell pipeline keeps working throughout.
-Done: `mhcbi` installs and configures, projects are created in the results directory, the test
-harness can fail, the reference sets are structures of the current pipeline, and the unused
-files are deleted. Stage 1 calls its first Python module. Open: the checkpoint,
-step 9a. Steps 5 and 7 are moved to later releases. Python replacing the shell is 3.0.0,
-because it breaks the commands the publications describe (ADR 0012, D34).
+**What is next is below, under Future.** Two steps of Part I are deliberately not done: step
+5, the quoting, is to be discussed again, because Python will replace many of those scripts;
+step 7, the optimisation keywords, changes what is computed and so carries its own release,
+after the logging.
 
 The facts the remaining work is sized against, measured at 2.0.0: 57 scripts
 in `source/`, of which 24 transform text only; 358 unquoted expansions and 29 shellcheck
 errors; one script that does not parse; 18 code files unreachable from the real entry
-points. That script and the unused files have since been removed (ADR 0006). The full measurement is in `docs/archive/project-state-2.1.0.md`.
+points. That script and the unused files have since been removed (ADR 0006). The full
+measurement is in `docs/archive/project-state-2.1.0.md`.
 
 ## Target
 
-2.2.0 makes the pipeline maintainable without changing what it computes. Projects live
-in the results directory, outside the code; the Python modules written in 2.1.0 are called by the pipeline;
-the reference sets are the structures the current software produces; and the test harness
-can fail. The shell entry points keep working, so this is still an upgrade and not a
-redesign.
+The next cycle is not scoped yet. The order of the work is in Future, below: the audit of
+the Python code and its tests by concept comes first, so that the later conversions start
+from a shared structure; then `mhcbi run` and `mhcbi test`; then a record of what each run
+leaves behind, and the logging that makes the two silent faults visible. Step 7 follows the
+logging.
+
+Whatever the cycle contains, the shell entry points keep working. Python replacing the shell
+is 3.0.0, because it breaks the commands the publications describe (ADR 0012, D34).
 
 ## The core of this project
 
@@ -79,8 +85,8 @@ not a reason to change the method now.
 
 ## Decisions
 
-Decisions discharged by the 2.1.0 cycle are recorded in
-`docs/archive/project-state-2.1.0.md` and are not repeated here.
+Decisions discharged by a finished cycle are recorded in that cycle's report in
+`docs/archive/` and are not repeated here.
 
 ### Core and validation
 
@@ -103,8 +109,6 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 | D5 | Python 3 for installation, configuration, checking and all new code. Bash retained for the science scripts | 0002 |
 | D7 | One `mhcbi` command with subcommands replaces the eight install and configuration scripts | 0002 |
 | D8 | The installer writes the existing `paths.out` and `pro_paths.out` unchanged, so nothing downstream changes | 0002 |
-| D9 | One Python module owns the structure file format; one script converted in this phase as proof | 0002 |
-| D10 | The four old Python modules, which nothing called, are removed. `__init__.py` is kept, because the Python package needs it | 0006 |
 
 ### Policy
 
@@ -112,7 +116,6 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 | --- | --- | --- |
 | D11 | Input validation by allowlist, quoting and `set -u`. External programs invoked with argument lists, never through a shell | 0004 |
 | D12 | A currently installable version of Chimera is used. The 2020 version (1.13.1) is unreachable and is not a target. The choice between Chimera and ChimeraX is pragmatic and recorded once tested | 0003 |
-| D14 | The requirement checker is named `mhcbi check` | 0002 |
 | D18 | A Dockerfile in the repository, built locally, not distributed. The host needs only Docker, git and disk space | 0007 |
 | D19 | Stage 4, GAMESS and FMO, is out of scope for 2.1.0. The code is preserved unchanged | - |
 | D20 | Ten scripts that the pipeline does not call are tools invoked by hand. They are kept, and documented in `docs/developers.md`. The unused files were deleted after 2.1.0 proved that the pipeline runs without them | 0006 |
@@ -136,12 +139,11 @@ Decisions discharged by the 2.1.0 cycle are recorded in
 | D46 | Packaging is `pyproject.toml` with setuptools. `setup.py` and `setup.cfg` are removed: they declared version 1.0.1, a universal Python 2 and 3 wheel, and an entry point of their own, and two packaging files that disagree is a trap. The installed command is `mhcbi` | - |
 | D32 | PROPKA 3.5.1 is used, and its protonation assignment is accepted where it differs from PROPKA 3.1. The difference is documented, not removed. Reproducing a published number exactly requires PROPKA 3.1 | 0010 |
 | D31 | The chain identifiers and residue numbers are restored after the Open Babel join, by `source/restore_residue_ids.sh`. Open Babel 3 rewrites both, which breaks the substitutions without reporting an error | 0009 |
-| D30 | `source/dowser.tcl` is removed, after the legacy pipeline has run. The pipeline copied this file but never loaded it: VMD provides its own. `source/dowser_beta.tcl` stays, with its licence | 0008 |
 
 ## Plan
 
-The Part I steps. Every step stays in this list, and a ticked one is finished. Step 9a closes
-2.2.0. Steps 5 and 7 are moved to later releases.
+The Part I steps. Every step stays in this list, and a ticked one is finished. All of them
+are done except 5 and 7, which are moved to later releases.
 
 - [x] 1. `mhcbi` installer in Python 3, to the layout of ADR 0013: does not modify the
       clone, repeatable, writes the existing `paths.out` and `pro_paths.out` unchanged, and
@@ -178,7 +180,10 @@ The Part I steps. Every step stays in this list, and a ticked one is finished. S
       The commented code of `source/dowser_beta.tcl` is removed. The tools run by hand are
       listed in `docs/developers.md`. Confirmed on 2026-12-28 with a real short test in the
       container: 19 jobs passed, 0 failed, and the composition matches the reference set
-- [ ] 9a. Checkpoint: focus audit, documentation, project state
+- [x] 9a. Checkpoint: focus audit, documentation, project state. Done 2026-12-28: no result
+      changed in the cycle; the installation of the Python moved from the test document to
+      the README; `mhcbi --version` added; the package is built from a clean tree, because a
+      stale `build/` ships a module deleted since. 2.2.0 released and tagged
 - [x] 10. Say which release the old documentation describes: one line at the top of
       `docs/Manual_MHCBI.txt`, `docs/Manual_MHCBI.html`, `docs/Install_documentation.txt`,
       `docs/Install_documentation.html`, `docs/Requirements.txt`, `docs/Requirements.html`
