@@ -1,28 +1,13 @@
 # The MHCBI pipeline test
 
 The Python checks run against the files in this folder and need none of the external
-programs. They need Python 3.11 or later. Run these commands from the root of the repository.
-The first line creates a virtual environment, because recent Linux distributions do not let
-`pip` install into the Python of the system:
+programs. They need Python 3.11 or later.
 
-    python3 -m venv ~/.venvs/mhcbi
-    source ~/.venvs/mhcbi/bin/activate
-    pip install -e ".[test]"
+The environment and the command are installed as the main `README.md` explains, under
+"Installing the Python command `mhcbi`". Install `".[test]"` in place of `.`, so that pytest
+is present. Then, from the root of the repository:
+
     pytest
-
-If the first command reports that `ensurepip` is not available, install the package
-`python3-venv` with the package manager of the distribution.
-
-Inside the container of `docker/README.md`, the first and the third commands are different,
-because the image has no `python3-venv`. From the root of the clone in the work directory:
-
-    python3 -m venv --without-pip ~/.venvs/mhcbi
-    source ~/.venvs/mhcbi/bin/activate
-    pip3 --python ~/.venvs/mhcbi/bin/python install -e ".[test]"
-    pytest
-
-The environment is created once. In a new terminal, only the `source` line is repeated.
-The container has its own environment, separate from the one of the host.
 
 The `MHCBI test` is aimed at testing that the pipeline uses all the specialized programs and has been correctly configured.
 

@@ -23,7 +23,9 @@ pipeline. Open: the checkpoint. See `docs/adr/0012-the-scope-of-2-1-0-and-what-f
   removed: they declared version 1.0.1 against the current 2.1.0, a universal Python 2 and
   3 wheel, and an entry point of their own
 - `docs/developers.md`, how to check a change on the host, get it in the container, run a real
-  calculation and compare its structures
+  calculation and compare its structures. It also says to build the package from a clean tree:
+  a `build/` directory left by an earlier build is reused, and ships a module deleted since
+- `mhcbi --version`, which reports the version from the one place it is written
 - `test/test_harness.py`, checks on the test harness itself. `source/tester.sh` calls no
   external program, so a whole run is fabricated from empty files in the shape a real run
   leaves behind, with MOPAC's banner written into the outputs. Three of its four checks
@@ -67,6 +69,9 @@ pipeline. Open: the checkpoint. See `docs/adr/0012-the-scope-of-2-1-0-and-what-f
   `source/script_dow_to_mopac.sh`. They were untested, and Open Babel 3 is required
 - The e-mail addresses are removed from 71 files, and paths with a user name are removed.
   The author's name stays
+- **The installation of the Python is in the README**, under "Installing the Python command
+  `mhcbi`". A user had to read `test/README.md`, which is the document about the tests; that
+  file now describes only how to run them
 - **`./init.sh` does not modify the clone.** It copies eight scripts to the root instead of
   moving them, and git ignores the copies, so `git pull` and `pytest` work where it ran.
   `./clean.sh` removes the copies. After `git pull`, run `./init.sh` again to renew them

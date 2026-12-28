@@ -110,10 +110,34 @@ Follow the instructions which appear while executing every step:
     2. Configure folders and directories for the user project.
     3. Run pipeline on user project.
 
+### Installing the Python command `mhcbi`
+
+From the root of the clone. The first line creates a virtual environment, because recent
+Linux distributions do not let `pip` install into the Python of the system:
+
+    $ python3 -m venv ~/.venvs/mhcbi
+    $ source ~/.venvs/mhcbi/bin/activate
+    $ pip install -e .
+
+If the first command reports that `ensurepip` is not available, install the package
+`python3-venv` with the package manager of the distribution.
+
+Inside the container of [`docker/README.md`](docker/README.md) the first and the third
+commands differ, because the image has no `python3-venv`:
+
+    $ python3 -m venv --without-pip ~/.venvs/mhcbi
+    $ source ~/.venvs/mhcbi/bin/activate
+    $ pip3 --python ~/.venvs/mhcbi/bin/python install -e .
+
+The environment is created once. In a new terminal only the `source` line is repeated, and
+each container has its own environment. `mhcbi --version` reports the version in use. To run
+the offline checks as well, install `".[test]"` in place of `.` and see
+[`test/README.md`](test/README.md).
+
 ### Configuring a project with `mhcbi`
 
 The Python command `mhcbi` does the configuration of `./pre-run.sh`, steps 1 and 2, from a
-clone. Install it as [`test/README.md`](test/README.md) explains, then:
+clone:
 
     $ mhcbi check
     $ mhcbi configure --pdb structure.pdb
