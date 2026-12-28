@@ -261,6 +261,9 @@ Closed:
 
 ### Documentation
 
+- Developer documentation on security, modularity, extensibility and scaling. Today
+  `docs/developers.md` covers the workflow, and those subjects are in `docker/README.md` and
+  the decision records, with nothing pointing there
 - Add the reference for the two-step optimisation of stage 1. The published work cites the
   original methodology; the citation is not recorded here yet
 

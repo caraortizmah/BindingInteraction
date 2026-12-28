@@ -30,6 +30,8 @@ import shutil
 import stat
 import subprocess
 import sys
+
+from . import __version__
 from pathlib import Path
 
 VERSION_PROBES = {
@@ -313,6 +315,10 @@ def configure(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="mhcbi", description="Configure an MHCBI project."
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"mhcbi {__version__}",
+        help="report the version of the installed package",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

@@ -84,6 +84,20 @@ work, so do not use them in the main clone:**
 that `git clean -f` deletes: read the list first. Ignored files, the Python environment and
 the results are kept.
 
+## Building the package
+
+Build from a clean tree. A `build/` directory left by an earlier build is reused, so a module
+deleted since then is shipped again:
+
+    git status --ignored --short
+    rm -rf build
+    python3 -m pip wheel --no-deps -w dist .
+    unzip -l dist/*.whl
+
+The list must hold `__init__.py`, `mhcbi.py`, `structure.py` and `validate.py`, and nothing
+else of `BindingInteraction/`. The package carries the Python alone; the pipeline scripts come
+from a clone (ADR 0013).
+
 ## Tools run by hand
 
 The pipeline does not call these scripts of `source/`. They are kept because they are useful

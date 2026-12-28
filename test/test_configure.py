@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from BindingInteraction import mhcbi
+from BindingInteraction import __version__, mhcbi
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -229,3 +229,11 @@ def test_configure_ends_with_the_commands_that_run_the_project(tmp_path, reposit
     for script in ("run_mhcbi.sh", "run.sh"):
         assert f"bash source/{script} " in printed
         assert (ROOT / "source" / script).is_file()
+
+
+def test_the_command_reports_its_version(capsys):
+    """`mhcbi --version` answers from the one place the version is written."""
+    with pytest.raises(SystemExit) as stop:
+        mhcbi.main(["--version"])
+    assert stop.value.code == 0
+    assert capsys.readouterr().out.strip() == f"mhcbi {__version__}"
